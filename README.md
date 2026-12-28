@@ -53,6 +53,10 @@ Submitted forms show up under **Applications** in the admin panel. Only the admi
 
 The form is for testing while this site is a draft. Before real customers use it, get the company's approval for where their personal information is stored and who can see it.
 
+### Promo products
+
+Open **Promo products** to add or edit the large product cards on the homepage. You can also copy in a product that is already on the page. Set **Show on homepage** to no to hide one for later.
+
 ### Videos
 
 Open **What's new videos** or **Want perks**, choose a file (MP4 works best, up to 200 MB) or paste a YouTube link, wait for the upload to finish, then click **Save**.

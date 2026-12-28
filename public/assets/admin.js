@@ -9,6 +9,7 @@
     menu: ['Top bar and menu', [I('logo', 'Logo'), T('storeName', 'Store name in top bar'), T('search', 'Search box hint'), L('top', 'Top bar links', 'link', [text, link]), L('items', 'Menu items', 'menu item', [text, link, T('count', 'Number bubble (optional)'), O('gold', 'Gold text', ['', 'yes'])])]],
     store: ['Store info', [T('title', 'Heading'), T('city', 'City (blue text)'), A('intro', 'Description'), T('address', 'Address'), T('phone', 'Phone'), T('hours', 'Hours label'), T('brand', 'Small text above heading'), T('rating', 'Google rating'), T('ratingText', 'Review count'), T('apply', 'Application button text'), T('applyLink', 'Application button link')], 'The phone, address and hours also appear in the Questions and About panels. Change them there too.'],
     banners: ['Banners and promos', [L('items', 'Banners', 'banner', [I('img', 'Banner picture (3 times as wide as tall)'), T('alt', 'Description of the picture'), link]), L('promos', 'Promo cards', 'promo card', [T('eye', 'Small heading'), T('title', 'Title'), A('text', 'Text'), T('cta', 'Link text'), link])]],
+    promo: ['Promo products', [T('title', 'Heading'), L('items', 'Promo products', 'promo product', [O('show', 'Show on homepage', ['yes', 'no']), I('img', 'Photo'), T('name', 'Product name'), A('text', 'Short description'), T('price', 'Weekly price ($)'), T('terms', 'Term and cash price, such as 78 weeks · cash $779.99'), T('cta', 'Button text'), link])], 'Set "Show on homepage" to no to hide a product without deleting it. Show the term and cash price whenever you show a weekly price.'],
     whatsnew: ["What's new videos", [T('script', 'Heading, first line'), T('title', 'Heading, second line'), L('items', 'Videos', 'video', [V('video', 'Upload a video'), T('title', 'Caption')])], 'The videos here now are examples. Open one to replace it. MP4 files work best, up to 200 MB.'],
     perks: ['Want perks', [T('title', 'Heading'), T('script', 'Script line'), V('video', 'Upload a video'), T('cta', 'Button text'), link], 'The video here now is an example. MP4 files work best, up to 200 MB.'],
     categories: ['Shop by category', [T('title', 'Heading'), T('more', 'Link text'), link, L('items', 'Categories', 'category', [I('img', 'Picture'), T('name', 'Name'), T('count', 'Item count'), link])]],
@@ -90,7 +91,7 @@
     i.value = o[f.k] ?? ''; i.oninput = () => { o[f.k] = i.value; touch(); };
     return el('label', { textContent: f.l }, i);
   }
-  const nameOf = x => x.name || x.title || x.q || x.text || x.alt || '(empty)';
+  const nameOf = x => (x.name || x.title || x.q || x.text || x.alt || '(empty)') + (x.show === 'no' ? ' (hidden)' : '');
   function listField(o, f) {
     const box = el('div');
     const draw = openId => {
@@ -150,7 +151,12 @@
     } else if (id === 'notes') {
       f.append(el('h2', { textContent: 'Notes for developers' }), el('p', { className: 'help', textContent: 'These go in the change list. They do not show on the page.' }), field(c, A('notes', 'Notes')));
       f.querySelector('textarea').rows = 14;
-    } else { const [t, fs, help] = PANELS[id]; f.append(el('h2', { textContent: t })); if (help) f.append(el('p', { className: 'help', textContent: help })); f.append(...fs.map(g => field(c[id], g))); if (ready) send({ goto: id }); }
+    } else { const [t, fs, help] = PANELS[id]; f.append(el('h2', { textContent: t })); if (help) f.append(el('p', { className: 'help', textContent: help })); f.append(...fs.map(g => field(c[id], g)));
+      if (id === 'promo') { // copy a product that is already on the page
+        const from = [...c.available.items, ...c.deals.items1, ...c.deals.items2].filter((x, i, l) => l.findIndex(y => y.stock === x.stock) === i), pick = el('select', {}, new Option('Choose a product', ''), ...from.map((x, i) => new Option(`${x.name} ($${x.price})`, i)));
+        pick.onchange = () => { const x = from[pick.value]; if (!x) return; c.promo.items.push(fresh({ show: 'yes', img: x.img, name: x.name, text: x.brand, price: x.price, terms: `${x.payments} weeks · cash $${x.cash}`, cta: 'Get it now', link: x.link })); touch(); open('promo'); status('Added to promo products. Click Save to keep it.'); };
+        f.append(el('h3', { textContent: 'Promote a product from this page' }), el('label', { textContent: 'Product' }, pick));
+      } if (ready) send({ goto: id }); }
   }
   function nav() {
     const off = id => c.order.some(s => s.id === id && !s.on);
@@ -174,7 +180,7 @@
   }
   function changeText() {
     const out = ['New page: Online Application Form\n   Same questions as https://www.texascitypremier.com/application. Connect its Submit button to your own system.'];
-    Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id).on) out.push(`New section: ${t}` + fs.map(g => g.t === 'list' ? (c[id][g.k] || []).map(x => `\n   Video: ${x.title} (${/^\/api/.test(x.video) ? 'file included in the export' : /^\/videos/.test(x.video) ? 'example, to be replaced' : x.video})`).join('') : `\n   ${g.l}: ${g.t === 'video' ? (/^\/api/.test(c[id][g.k]) ? 'file included in the export' : /^\/videos/.test(c[id][g.k]) ? 'example, to be replaced' : c[id][g.k]) : c[id][g.k]}`).join('')); return; } diff(original[id], c[id], fs, t, out); });
+    Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id).on) out.push(`New section: ${t}` + fs.map(g => g.t === 'list' ? (c[id][g.k] || []).filter(x => x.show !== 'no').map(x => x.video === undefined ? `\n   Product: ${x.name}, $${x.price} a week${x.terms ? ', ' + x.terms : ''}\n      ${x.text}\n      ${x.link}` : `\n   Video: ${x.title} (${/^\/api/.test(x.video) ? 'file included in the export' : /^\/videos/.test(x.video) ? 'example, to be replaced' : x.video})`).join('') : `\n   ${g.l}: ${g.t === 'video' ? (/^\/api/.test(c[id][g.k]) ? 'file included in the export' : /^\/videos/.test(c[id][g.k]) ? 'example, to be replaced' : c[id][g.k]) : c[id][g.k]}`).join('')); return; } diff(original[id], c[id], fs, t, out); });
     original.order.forEach(o => { if (o.on && !c.order.find(s => s.id === o.id).on) out.push(`${PANELS[o.id][0]}\n   Take this section off the page`); });
     if (start.order.map(o => o.id).join() !== c.order.map(o => o.id).join()) out.push('New section order\n   ' + c.order.filter(o => o.on).map((o, i) => `${i + 1}. ${PANELS[o.id][0]}`).join('\n   '));
     return 'Requested changes: https://www.premierrents.com/locations/texas-city-tx\n\n' + (out.length ? out.map((x, i) => `${i + 1}. ${x}`).join('\n\n') : 'No changes yet.') + (c.notes?.trim() ? '\n\nNOTES\n' + c.notes.trim() : '') + '\n';

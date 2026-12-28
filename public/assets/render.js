@@ -43,6 +43,8 @@ ${(s.items || []).length ? `<div class="hero">${each(s.items, (b, i) => `
 <div class="grid g2 promos">${each(s.promos, (p, i) => `
   <a class="promo${i ? '' : ' warm'}" href="${u(p.link)}"><span class="eye">${e(p.eye)}</span><span class="t">${e(p.title)}</span><span class="small muted">${e(p.text)}</span><span class="small go">${e(p.cta)}</span></a>`)}
 </div>`],
+    promo: ['promoted', s => { const l = (s.items || []).filter(p => p.show !== 'no'); return l.length ? `<h2>${e(s.title)}</h2><div class="pgrid">${each(l, p => `
+<article class="pcard"><div class="pinfo"><h3>${e(p.name)}</h3><p>${e(p.text)}</p>${p.terms ? `<p class="tiny muted">${e(p.terms)}</p>` : ''}<a class="btn primary sm" href="${u(p.link)}">${e(p.cta || 'Get it now')}</a></div><img src="${im(p.img)}" alt="${e(p.name)}" loading="lazy">${p.price ? `<div class="pprice"><b><sup>$</sup>${e(p.price)}</b><span>/ week*</span></div>` : ''}</article>`)}</div>` : ''; }],
     whatsnew: ['whatsnew', s => `<h2 class="shout"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26h10L44 10v44L18 38H8z" fill="#FFCB6B"/><path d="M14 38h10l5 16h-9z" fill="#DCE4EF"/><path d="M50 22c5 5 5 15 0 20M55 15c9 9 9 25 0 34" fill="none" stroke="#FFCB6B" stroke-width="4" stroke-linecap="round"/></svg><span><span class="script">${e(s.script)}</span> <span class="caps">${e(s.title)}</span></span></h2>
 <div class="vrow"><button type="button" class="vbtn" data-v="-1" aria-label="Previous videos">‹</button><div class="vids">${each(s.items, v => `
   <figure>${vid(v.video, v.title)}<figcaption>${e(v.title)}</figcaption></figure>`)}
