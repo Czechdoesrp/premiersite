@@ -1,4 +1,4 @@
-// Banner carousel. Forms do nothing in this draft; the live site's own code handles them.
+// Banner and video carousels. Forms do nothing in this draft; the live site's own code handles them.
 (function () {
   let i = 0, paused = false;
   const all = () => [...document.querySelectorAll('.slide')];
@@ -6,6 +6,7 @@
   window.showSlide = () => show(i);
   document.addEventListener('click', e => { const b = e.target.closest('.ctl button'); if (!b) return; e.preventDefault();
     if ('prev' in b.dataset) show(i - 1); else if ('next' in b.dataset) show(i + 1); else { paused = !paused; b.textContent = paused ? 'Play' : 'Pause'; } });
+  document.addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b) { const v = b.parentElement.querySelector('.vids'); v.scrollBy({ left: b.dataset.v * v.clientWidth, behavior: 'smooth' }); } });
   document.addEventListener('submit', e => e.preventDefault());
   setInterval(() => { if (!paused) show(i + 1); }, 6000);
 })();

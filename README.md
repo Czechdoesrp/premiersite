@@ -3,7 +3,17 @@
 A password-protected working copy of the Texas City store page. It is not the live site, and saving here does not change premierrents.com.
 
 - `/` is the draft page
+- `/application/` is the online application form
 - `/admin.html` is the admin panel
+
+## Updating a site you already set up
+
+1. Unzip the new `texas-city-site.zip`.
+2. Open your `texas-city-page` repository on GitHub. Click **Add file**, then **Upload files**.
+3. Drag in everything **inside** the unzipped folder and click **Commit changes**. Files with the same name are replaced.
+4. Netlify deploys the update by itself. Your saved edits and passwords stay.
+
+First time? Start here:
 
 ## 1. Put it on GitHub
 
@@ -35,7 +45,17 @@ Never put the passwords in a GitHub file.
 2. Log in with username `admin` and your ADMIN_PASSWORD.
 3. Pick a section on the left, or click it in the preview. Edit, then click **Save**.
 4. To let someone look, send the site link with username `viewer` and the VIEWER_PASSWORD.
-5. When finished, click **Export for developers**. You get the finished page and a list of every change.
+5. When finished, click **Export for developers**. You get the page, the application form, the videos and a list of every change. Keep the files together in one folder.
+
+### Applications
+
+Submitted forms show up under **Applications** in the admin panel. Only the admin login can see them. You can download them as a spreadsheet or delete them.
+
+The form is for testing while this site is a draft. Before real customers use it, get the company's approval for where their personal information is stored and who can see it.
+
+### Videos
+
+Open **What's new videos** or **Want perks**, choose a file (MP4 works best, up to 200 MB) or paste a YouTube link, wait for the upload to finish, then click **Save**.
 
 Edits are stored in Netlify, not GitHub, so uploading new code later does not erase them.
 

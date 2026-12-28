@@ -1,0 +1,13 @@
+{
+ "store": { "apply": "Apply now", "applyLink": "/application/" },
+ "whatsnew": {
+  "script": "what's new", "title": "at Premier?",
+  "items": [
+   { "_id": "v1", "title": "Meet the team", "video": "/videos/example-1.mp4" },
+   { "_id": "v2", "title": "New arrivals", "video": "/videos/example-2.mp4" },
+   { "_id": "v3", "title": "Free delivery and setup", "video": "/videos/example-3.mp4" }
+  ]
+ },
+ "perks": { "title": "Want perks?", "script": "we've got them!", "video": "/videos/perks.mp4", "cta": "Why Premier?", "link": "https://www.premierrents.com/help#select" },
+ "place": [ ["whatsnew", "banners"], ["perks", "deals"] ]
+}
