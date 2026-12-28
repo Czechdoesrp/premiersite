@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin: Texas City page</title>
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<header>
+  <h1>Texas City page</h1>
+  <span id="status" role="status"></span>
+  <button id="toggle" type="button">Show preview</button>
+  <a class="button" href="/" target="_blank" rel="noopener">View page</a>
+  <button id="changes" type="button">Changes</button>
+  <button id="export" type="button">Export for developers</button>
+  <button id="save" type="button" class="primary">Save</button>
+</header>
+<div id="app">
+  <nav id="nav" aria-label="Page sections"></nav>
+  <main id="form"></main>
+  <iframe id="preview" src="/" title="Page preview"></iframe>
+</div>
+<dialog id="dlg"><h2>Changes for the developers</h2><p>Everything that is different from the page as it was on December 28, 2026.</p><textarea readonly aria-label="Change list"></textarea><div class="btns"><button type="button" id="copy">Copy</button><button type="button" id="close">Close</button></div></dialog>
+<script src="/assets/render.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>
