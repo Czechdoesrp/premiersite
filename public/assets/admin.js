@@ -25,11 +25,12 @@
     footer: ['Footer', [L('cols', 'Columns', 'column', [T('title', 'Title'), L('links', 'Links', 'link', [text, link])]), T('copy', 'Copyright line')]]
   };
   const status = m => { $('#status').textContent = m; };
-  let c, original, start, rev = null, dirty = false, cur = 'layout', ready = false;
+  let spanish, c, original, start, rev = null, dirty = false, cur = 'layout', ready = false;
 
   try {
     original = await (await fetch('/content/original.json')).json();
     const extra = await (await fetch('/content/additions.json')).json();
+    spanish = await (await fetch('/content/spanish.json')).json();
     start = upgrade(copy(original), extra);
     const r = await fetch('/api/content');
     if (r.status === 204) c = copy(start);
@@ -38,9 +39,10 @@
   } catch { status('Your content could not be loaded. Refresh to try again.'); $('#save').disabled = $('#export').disabled = $('#changes').disabled = true; return; }
 
   const send = m => $('#preview').contentWindow.postMessage(m, location.origin);
-  const refresh = () => ready && send({ content: c });
+  const refresh = () => ready && send({ content: c, lang: cur === 'spanish' ? 'es' : 'en', dict: { ...spanish, ...c.es } });
   const touch = () => { dirty = true; status('You have unsaved changes'); refresh(); };
   addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.ready) { ready = true; refresh(); } if (PANELS[e.data.open]) { document.body.classList.remove('show'); open(e.data.open); } });
+  $('#preview').src = '/'; // loaded only now, so its "ready" message is not missed
   addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 
   const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -111,8 +113,21 @@
   }
   function fresh(x) { x._id = 'n' + crypto.randomUUID().slice(0, 8); Object.values(x).forEach(v => Array.isArray(v) && v.forEach(fresh)); return x; }
 
+  // Spanish tab
+  const missing = () => [...collectText(c).values()].flatMap(g => [...g]).filter(k => !(c.es?.[k] || spanish[k]));
+  function showSpanish() {
+    const f = $('#form'), need = missing(), all = collectText(c); c.es ||= {};
+    const row = k => { const i = el('textarea', { rows: Math.min(8, Math.ceil(k.length / 45) + 1), value: c.es[k] ?? spanish[k] ?? '', lang: 'es' });
+      i.oninput = () => { const v = i.value.trim(); if (v && v !== spanish[k]) c.es[k] = v; else delete c.es[k]; touch(); nav(); }; return el('label', { textContent: k }, i); };
+    f.append(el('h2', { textContent: 'Spanish' }), el('p', { className: 'help', textContent: 'Visitors switch with English | Español at the top of the page. The preview shows Spanish while this panel is open. When you change English text elsewhere, it is listed here until you add its Spanish.' }));
+    if (need.length) f.append(el('h3', { textContent: `Needs Spanish (${need.length})` }), ...need.map(row));
+    else f.append(el('p', { textContent: 'Everything has Spanish wording.' }));
+    f.append(el('h3', { textContent: 'All wording' }));
+    all.forEach((g, id) => { const l = [...g].filter(k => !need.includes(k)); if (l.length) f.append(el('details', { className: 'item' }, el('summary', { textContent: id === 'application' ? 'Application form' : PANELS[id][0] }), el('div', { className: 'body' }, ...l.map(row)))); });
+  }
+
   // Applications tab
-  const ASK = { store: 'Store', firstName: 'First name', lastName: 'Last name', cell: 'Cell phone', email: 'Email', sex: 'Sex', birthDate: 'Birth date', street: 'Street address', city: 'City', state: 'State', zip: 'ZIP', employer: 'Employer or income source', employerPhone: 'Employer phone', jobTitle: 'Job title', takeHomePay: 'Take home pay', employmentLength: 'Length of employment', payDay: 'Pay day', coFirstName: 'Co-renter first name', coLastName: 'Co-renter last name' };
+  const ASK = { store: 'Store', language: 'Filled out in', firstName: 'First name', lastName: 'Last name', cell: 'Cell phone', email: 'Email', sex: 'Sex', birthDate: 'Birth date', street: 'Street address', city: 'City', state: 'State', zip: 'ZIP', employer: 'Employer or income source', employerPhone: 'Employer phone', jobTitle: 'Job title', takeHomePay: 'Take home pay', employmentLength: 'Length of employment', payDay: 'Pay day', coFirstName: 'Co-renter first name', coLastName: 'Co-renter last name' };
   for (let n = 1; n < 7; n++) Object.assign(ASK, { ['ref' + n + 'Name']: `Reference ${n} name`, ['ref' + n + 'Phone']: `Reference ${n} phone`, ['ref' + n + 'Relationship']: `Reference ${n} relationship` });
   Object.assign(ASK, { renterOver18: 'Renter agreed, over 18', coRenterOver18: 'Co-renter agreed, over 18' });
   let apps = [], appsNote = 'Loading...';
@@ -139,7 +154,9 @@
   }
 
   function open(id) {
-    cur = id; const f = $('#form'); f.replaceChildren(); f.scrollTop = 0; f.className = ''; nav();
+    const was = cur; cur = id; const f = $('#form'); f.replaceChildren(); f.scrollTop = 0; f.className = ''; nav();
+    if ((was === 'spanish') !== (id === 'spanish')) refresh();
+    if (id === 'spanish') { showSpanish(); return; }
     if (id === 'apps') { showApps(); loadApps().then(() => cur === 'apps' && !$('#form details[open]') && showApps()); return; }
     if (id === 'layout') {
       f.append(el('h2', { textContent: 'Section order' }), el('p', { className: 'help', textContent: 'Move sections up or down. Uncheck one to take it off the page.' }));
@@ -160,8 +177,8 @@
   }
   function nav() {
     const off = id => c.order.some(s => s.id === id && !s.on);
-    const fresh = apps.filter(a => !a.read).length;
-    $('#nav').replaceChildren(btn('Applications' + (fresh ? ` (${fresh} new)` : ''), () => open('apps'), 'apps' + (cur === 'apps' ? ' on' : '')), ...[['layout', 'Section order'], ['menu'], ...c.order.map(s => [s.id]), ['footer'], ['notes', 'Notes for developers']].map(([id, t]) => btn(t || PANELS[id][0], () => open(id), (id === cur ? 'on' : '') + (off(id) ? ' off' : ''))));
+    const need = missing().length, fresh = apps.filter(a => !a.read).length;
+    $('#nav').replaceChildren(btn('Applications' + (fresh ? ` (${fresh} new)` : ''), () => open('apps'), 'apps' + (cur === 'apps' ? ' on' : '')), ...[['layout', 'Section order'], ['menu'], ...c.order.map(s => [s.id]), ['footer'], ['spanish', 'Spanish' + (need ? ` (${need} missing)` : '')], ['notes', 'Notes for developers']].map(([id, t]) => btn(t || PANELS[id][0], () => open(id), (id === cur ? 'on' : '') + (off(id) ? ' off' : ''))));
   }
 
   // Change list: compares the current content with the original page
@@ -180,6 +197,7 @@
   }
   function changeText() {
     const out = ['New page: Online Application Form\n   Same questions as https://www.texascitypremier.com/application. Connect its Submit button to your own system.'];
+    const need = missing(); out.push('New: Spanish version of the page and the application form\n   Visitors choose English or Español in the top bar. Both languages are in the export.' + (need.length ? `\n   Still in English: ${need.join(' / ')}` : ''));
     Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id).on) out.push(`New section: ${t}` + fs.map(g => g.t === 'list' ? (c[id][g.k] || []).filter(x => x.show !== 'no').map(x => x.video === undefined ? `\n   Product: ${x.name}, $${x.price} a week${x.terms ? ', ' + x.terms : ''}\n      ${x.text}\n      ${x.link}` : `\n   Video: ${x.title} (${/^\/api/.test(x.video) ? 'file included in the export' : /^\/videos/.test(x.video) ? 'example, to be replaced' : x.video})`).join('') : `\n   ${g.l}: ${g.t === 'video' ? (/^\/api/.test(c[id][g.k]) ? 'file included in the export' : /^\/videos/.test(c[id][g.k]) ? 'example, to be replaced' : c[id][g.k]) : c[id][g.k]}`).join('')); return; } diff(original[id], c[id], fs, t, out); });
     original.order.forEach(o => { if (o.on && !c.order.find(s => s.id === o.id).on) out.push(`${PANELS[o.id][0]}\n   Take this section off the page`); });
     if (start.order.map(o => o.id).join() !== c.order.map(o => o.id).join()) out.push('New section order\n   ' + c.order.filter(o => o.on).map((o, i) => `${i + 1}. ${PANELS[o.id][0]}`).join('\n   '));
@@ -212,15 +230,18 @@
     try {
       const get = async p => { const r = await fetch(p); if (!r.ok) throw 0; return r; };
       const css = await (await get('/assets/site.css')).text(), js = await (await get('/assets/carousel.js')).text();
-      let html = renderPage(c);
+      const both = (l, app) => { setLanguage(l, { ...spanish, ...c.es }); const h = renderPage(c, app && renderApplication(false)); setLanguage('en'); return h; };
+      const CUT = '<!--NEXT FILE-->'; // the four pages are prepared together so they share pictures and videos
+      let html = [both('en'), both('en', true), both('es'), both('es', true)].join(CUT);
       for (const p of new Set(html.match(/\/api\/image\/[\w-]+/g) || [])) { // put uploaded pictures inside the file
         const b = await (await get(p)).blob(); const d = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); html = html.replaceAll(p, d); }
-      html = html.replaceAll('href="/application/"', 'href="texas-city-application.html"');
       const vids = [...new Set(html.match(/src="\/(?:api\/video|videos)\/[\w.-]+/g) || [])].map(x => x.slice(5)), files = [];
       for (const [i, p] of vids.entries()) { status(`Collecting videos: ${i + 1} of ${vids.length}`);
         const b = await wholeVideo(p), n = `texas-city-video-${i + 1}.${/webm/.test(b.type) ? 'webm' : /quicktime/.test(b.type) ? 'mov' : 'mp4'}`; html = html.replaceAll(p, n); files.push([n, b]); }
-      const wrap = (html, t) => `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>DRAFT: Texas City, TX ${t}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Kaushan+Script&display=swap">\n<style>\n${css}</style>\n</head>\n<body>\n${html}\n<script>\n${js}<\/script>\n</body>\n</html>\n`;
-      files.unshift(['texas-city-page.html', wrap(html, 'store page')], ['texas-city-application.html', wrap(renderPage(c, renderApplication(false)), 'application')], ['texas-city-change-list.txt', changeText()]);
+      const pages = html.split(CUT), names = ['texas-city-page.html', 'texas-city-application.html', 'texas-city-page-spanish.html', 'texas-city-application-spanish.html'];
+      const wrap = (html, t, l) => `<!DOCTYPE html>\n<html lang="${l}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>DRAFT: Texas City, TX ${t}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Kaushan+Script&display=swap">\n<style>\n${css}</style>\n</head>\n<body>\n${html}\n<script>\n${js}<\/script>\n</body>\n</html>\n`;
+      const links = (h, i) => h.replaceAll('href="/application/"', `href="${names[i > 1 ? 3 : 1]}"`).replaceAll('href="?lang=es"', `href="${names[i % 2 ? 3 : 2]}"`).replaceAll('href="?lang=en"', `href="${names[i % 2 ? 1 : 0]}"`);
+      files.unshift(...pages.map((h, i) => [names[i], wrap(links(h, i), i % 2 ? 'application' : 'store page', i > 1 ? 'es' : 'en')]), ['texas-city-change-list.txt', changeText()]);
       for (const [n, d] of files) { dl(n, d, 'application/octet-stream'); await new Promise(r => setTimeout(r, 500)); }
       status(files.length + ' files downloaded. Keep them together in one folder.');
     } catch { status('The export did not finish. Try again.'); }

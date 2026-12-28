@@ -53,6 +53,12 @@ Submitted forms show up under **Applications** in the admin panel. Only the admi
 
 The form is for testing while this site is a draft. Before real customers use it, get the company's approval for where their personal information is stored and who can see it.
 
+### Spanish
+
+Visitors choose **English | Español** at the top of the page. Open **Spanish** in the admin panel to edit the wording. When you change or add English text, it is listed under "Needs Spanish" until you add a translation. Until then that text shows in English.
+
+Have a fluent speaker read it before it goes live, and have the company approve the Spanish legal note and application release.
+
 ### Promo products
 
 Open **Promo products** to add or edit the large product cards on the homepage. You can also copy in a product that is already on the page. Set **Show on homepage** to no to hide one for later.

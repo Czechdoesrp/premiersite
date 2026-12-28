@@ -3,7 +3,7 @@ import { isAdmin, sameSite } from '../lib/auth.mjs';
 
 // Anyone who can log in to the site may send an application. Only admin may read, mark or delete them.
 const NEED = ['store', 'firstName', 'lastName', 'cell', 'email', 'street', 'city', 'state', 'zip', 'renterOver18'];
-const MAY = ['sex', 'birthDate', 'employer', 'employerPhone', 'jobTitle', 'takeHomePay', 'employmentLength', 'payDay', 'coFirstName', 'coLastName', 'coRenterOver18',
+const MAY = ['language', 'sex', 'birthDate', 'employer', 'employerPhone', 'jobTitle', 'takeHomePay', 'employmentLength', 'payDay', 'coFirstName', 'coLastName', 'coRenterOver18',
   ...[1, 2, 3, 4, 5, 6].flatMap(n => [`ref${n}Name`, `ref${n}Phone`, `ref${n}Relationship`])];
 const none = { 'cache-control': 'no-store' };
 
