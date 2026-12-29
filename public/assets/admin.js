@@ -185,8 +185,8 @@
   for (let n = 1; n < 7; n++) Object.assign(ASK, { ['ref' + n + 'Name']: `Reference ${n} name`, ['ref' + n + 'Phone']: `Reference ${n} phone`, ['ref' + n + 'Relationship']: `Reference ${n} relationship` });
   Object.assign(ASK, { renterOver18: 'Renter agreed, over 18', coRenterOver18: 'Co-renter agreed, over 18' });
   const INBOX = {
-    apps: { title: 'Applications', one: 'application', url: '/api/applications', ask: ASK, file: 'applications.csv', who: d => `${d.firstName} ${d.lastName}`, sub: d => d.cell, list: [], note: 'Loading...' },
-    svc: { title: 'Service requests', one: 'service request', url: '/api/service', file: 'service-requests.csv', who: d => `${d.name}: ${d.item}`, sub: d => d.phone, list: [], note: 'Loading...', statuses: ['New', 'Scheduled', 'Done'],
+    apps: { title: 'Applications', one: 'application', url: '/api/applications', ask: ASK, who: d => `${d.firstName} ${d.lastName}`, sub: d => d.cell, list: [], note: 'Loading...' },
+    svc: { title: 'Service requests', one: 'service request', url: '/api/service', who: d => `${d.name}: ${d.item}`, sub: d => d.phone, list: [], note: 'Loading...', statuses: ['New', 'Scheduled', 'Done'],
       ask: { name: 'Name', phone: 'Phone', email: 'Email', street: 'Street address', city: 'City', zip: 'ZIP', item: 'Item', problem: 'Type of problem', details: 'What is happening', bestTime: 'Best time to call', language: 'Filled out in' } }
   };
   const when = a => new Date(a.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -197,17 +197,24 @@
   }
   const loadAll = () => Object.values(INBOX).forEach(loadBox);
   const change = async (b, a, method, body) => { const r = await fetch(`${b.url}/${a.id}`, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }); if (!r.ok) throw 0; };
+  async function savePdf(b, items, name, button) {
+    button.disabled = true; status('Making the PDF...');
+    try {
+      const photos = async a => { const out = []; for (let n = 0; n < (a.photos || 0); n++) { const r = await fetch(`${b.url}/${a.id}/${n}`); if (!r.ok) throw 0; const f = new FileReader(), done = new Promise(ok => { f.onload = () => ok(f.result); }); f.readAsDataURL(await r.blob()); out.push(await done); } return out; };
+      const file = await makePdf(b.one, items, when, photos); dl(`${name}.pdf`, file, 'application/pdf'); status('PDF downloaded');
+    } catch { status('The PDF was not made. Try again.'); }
+    button.disabled = false;
+  }
+  const fileName = (b, a) => [b.one, a.data.name || `${a.data.firstName} ${a.data.lastName}`, new Date(a.at).toLocaleDateString('en-CA')].join(' ').replace(/ł/gi, 'l').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase();
   function showBox(b) {
     const f = $('#form'), Ask = Object.entries(b.ask); f.className = 'app-list';
     f.replaceChildren(phead(b === INBOX.apps ? 'apps' : 'svc', b.title, 'These hold personal information. Only the admin login can see them. Delete the ones you no longer need.'),
-      el('div', { className: 'btns' }, btn('Refresh', async () => { await loadBox(b); showBox(b); }), btn('Download spreadsheet', () => {
-        const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-        dl(b.file, '\ufeff' + [['Received', ...(b.statuses ? ['Status'] : []), ...Object.values(b.ask)], ...b.list.map(a => [when(a), ...(b.statuses ? [a.status] : []), ...Object.keys(b.ask).map(k => a.data[k])])].map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv'); })), el('br'));
+      el('div', { className: 'btns' }, btn('Refresh', async () => { await loadBox(b); showBox(b); }), ...(b.list.length ? [btn('Download all as PDF', e => savePdf(b, b.list, `${b.one.replace(' ', '-')}s`, e.target))] : [])), el('br'));
     if (!b.list.length) f.append(el('p', { className: 'empty', textContent: b.note }));
     b.list.forEach(a => {
       const tag = el('span', { className: 'new', textContent: 'New' }), sub = () => [when(a), b.sub(a.data), b.statuses && a.status !== 'New' && a.status].filter(Boolean).join(' · '), small = el('small', { textContent: sub() }), s = el('summary', {}, el('span', { className: 'n' }, b.who(a.data), small), ...(a.read ? [] : [tag]));
       const list = el('dl'); Ask.forEach(([k, l]) => { if (a.data[k]) list.append(el('dt', { textContent: l }), el('dd', { textContent: a.data[k] })); });
-      const pics = el('div', { className: 'shots' }), body = el('div', { className: 'body' });
+      const pics = el('div', { className: 'shots' }), body = el('div', { className: 'body' }, el('div', { className: 'btns top' }, btn('Download PDF', e => savePdf(b, [a], fileName(b, a), e.target), 'solid')));
       if (b.statuses) { const p = el('select', {}, ...b.statuses.map(x => new Option(x, x, false, x === a.status))); p.onchange = async () => { try { await change(b, a, 'PATCH', { status: p.value }); a.status = p.value; small.textContent = sub(); status('Status saved'); } catch { p.value = a.status; status('The status was not saved. Try again.'); } }; body.append(el('label', { textContent: 'Status' }, p)); }
       body.append(list, pics, el('div', { className: 'btns' }, btn('Delete', async () => { if (!confirm(`Permanently delete the ${b.one} from ${b.who(a.data)}?`)) return; try { await change(b, a, 'DELETE'); b.list = b.list.filter(x => x !== a); b.note = `No ${b.title.toLowerCase()} yet.`; nav(); showBox(b); } catch { status(`That ${b.one} was not deleted. Try again.`); } }, 'danger')));
       f.append(el('details', { className: 'item', ontoggle: async e => { if (!e.target.open) return;

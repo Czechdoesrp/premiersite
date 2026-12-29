@@ -50,7 +50,7 @@ Never put the passwords in a GitHub file.
 
 ### Applications
 
-Submitted forms show up under **Applications** in the admin panel. Only the admin login can see them. You can download them as a spreadsheet or delete them.
+Submitted forms show up under **Applications** in the admin panel. Only the admin login can see them. Open one and click **Download PDF**, or use **Download all as PDF** for one file with everyone in it. Service requests work the same way.
 
 The form is for testing while this site is a draft. Before real customers use it, get the company's approval for where their personal information is stored and who can see it.
 
