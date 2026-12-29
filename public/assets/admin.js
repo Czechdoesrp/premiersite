@@ -31,8 +31,17 @@
     legal: ['Legal note', [A('text', 'Text')], 'Check with your legal or corporate contact before changing this wording.'],
     footer: ['Footer', [L('cols', 'Columns', 'column', [T('title', 'Title'), L('links', 'Links', 'link', [text, link])]), T('copy', 'Copyright line')]]
   };
-  const status = m => { $('#status').textContent = m; };
-  let previewDay = '', spanish, c, original, start, rev = null, dirty = false, cur = 'layout', ready = false;
+  const ICONS = {
+    home: 'M3 11l9-7 9 7v9h-6v-6H9v6H3z', apps: 'M4 4h16v16H4zM4 14h5l1 2h4l1-2h5', svc: 'M14 6a4 4 0 0 1 5-3l-3 3 2 2 3-3a4 4 0 0 1-5 6l-8 9-3-3 9-8a4 4 0 0 1 0-3z', layout: 'M4 5h16M4 12h16M4 19h16', menu: 'M3 5h18v5H3zM3 14h18M3 19h12', store: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6', footer: 'M3 4h18v16H3zM3 15h18',
+    banners: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5', promo: 'M3 12V4h8l10 10-8 8zM7.500 8.500h.01', game: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-5 0-6-4-3-4 2 0 3 4 3 4s1-4 3-4c3 0 2 4-3 4z', heroes: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4', perks: 'M12 3l3 6 6 1-4.500 4.500L18 21l-6-3-6 3 1.500-6.500L3 10l6-1z', events: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5', whatsnew: 'M3 5h18v14H3zM10 9l5 3-5 3z',
+    categories: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', available: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', deals: 'M5 19L19 5M7.500 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM16.500 14a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', brands: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM9 14l-2 7 5-2 5 2-2-7',
+    reviews: 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5', photos: 'M3 7h5l2-3h4l2 3h5v13H3zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', team: 'M9 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM2 20c0-4 3-6 7-6s7 2 7 6M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6', about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01', how: 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01', faq: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-1 .5-1 1-1 1.700M12 16.500h.01', delivery: 'M2 6h12v11H2zM14 10h4l4 4v3h-8M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', legal: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7',
+    spanish: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', notes: 'M4 20l1-5L16 4l4 4L9 19z' };
+  ICONS.service = ICONS.svc;
+  const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[id] || ICONS.about}"/></svg>`;
+  const GROUPS = [['', ['home']], ['Inbox', ['apps', 'svc']], ['Page', ['layout', 'menu', 'store', 'footer']], ['Promotions', ['banners', 'promo', 'game', 'heroes', 'perks', 'events', 'whatsnew']], ['Products', ['categories', 'available', 'deals', 'brands']], ['People and trust', ['reviews', 'photos', 'team', 'about']], ['Information', ['how', 'faq', 'delivery', 'service', 'legal']], ['Finish', ['spanish', 'notes']]];
+  const status = m => { const s = $('#status'); s.textContent = m; s.className = /unsaved|Click Save/.test(m) ? 'warn' : /not |over 200|Someone/.test(m) ? 'bad' : /^Saved|saved$|downloaded/.test(m) ? 'ok' : ''; };
+  let previewDay = '', spanish, c, original, start, rev = null, dirty = false, cur = 'home', ready = false;
 
   try {
     original = await (await fetch('/content/original.json')).json();
@@ -103,15 +112,19 @@
     i.value = o[f.k] ?? ''; i.oninput = () => { o[f.k] = i.value; touch(); };
     return el('label', { textContent: f.l }, i);
   }
-  const nameOf = x => (x.name || x.title || x.q || x.text || x.alt || '(empty)') + (x.show === 'no' ? ' (hidden)' : x.ok === 'no' ? ' (needs permission)' : x.start && x.start > siteToday() ? ` (starts ${x.start})` : (x.end || x.date) && (x.end || x.date) < siteToday() ? ' (ended)' : '');
+  const plain = x => x.name || x.title || x.q || x.text || x.alt || '(empty)';
+  const niceDay = d => new Date(d + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const tagOf = x => x.show === 'no' ? ['Hidden', 'gray'] : x.ok === 'no' ? ['Needs permission', 'warn'] : x.start && x.start > siteToday() ? ['Starts ' + niceDay(x.start), ''] : (x.end || x.date) && (x.end || x.date) < siteToday() ? ['Ended', 'gray'] : x.end ? ['Until ' + niceDay(x.end), 'ok'] : null;
+  const nameOf = x => plain(x) + (tagOf(x) ? ` (${tagOf(x)[0].toLowerCase()})` : '');
+  const summary = (s, x, f) => { const g = tagOf(x), pic = f.f.find(h => h.t === 'img'); s.replaceChildren(...(pic ? [x[pic.k] ? el('img', { className: 'thumb', src: x[pic.k], alt: '' }) : el('span', { className: 'thumb' })] : []), el('span', { className: 'n', textContent: plain(x) }), ...(g ? [el('span', { className: 'chip ' + g[1], textContent: g[0] })] : [])); return s; };
   function listField(o, f) {
     const box = el('div');
     const draw = openId => {
       box.replaceChildren(el('h3', { textContent: f.l }));
       const l = o[f.k] ||= [];
       l.forEach((x, i) => {
-        const s = el('summary', { textContent: nameOf(x) }), b = el('div', { className: 'body' }, ...f.f.map(g => field(x, g)));
-        b.addEventListener('input', () => { s.textContent = nameOf(x); });
+        const s = summary(el('summary'), x, f), b = el('div', { className: 'body' }, ...f.f.map(g => field(x, g)));
+        b.addEventListener('input', () => summary(s, x, f)); b.addEventListener('change', () => summary(s, x, f));
         b.append(el('div', { className: 'btns' }, btn('Move up', () => move(l, i, -1, () => draw(x._id))), btn('Move down', () => move(l, i, 1, () => draw(x._id))),
           btn('Copy', () => { const n = fresh(copy(x)); l.splice(i + 1, 0, n); touch(); draw(n._id); }),
           btn('Delete', () => { if (confirm('Delete "' + nameOf(x) + '"?')) { l.splice(i, 1); touch(); draw(); } }, 'danger')));
@@ -122,11 +135,37 @@
         for (const [i, x] of files.entries()) { status(`Uploading ${i + 1} of ${files.length}`); try { const n = fresh({}); f.f.forEach(g => n[g.k] = g.t === 'pick' ? g.o[0] : ''); n[f.bulk] = await sendImage(x); l.push(n); } catch { bad++; } }
         touch(); draw(); status(bad ? `${bad} of ${files.length} did not upload. Try JPG or PNG.` : 'Photos uploaded. Click Save to keep them.'); } });
         box.append(el('label', { textContent: 'Upload several at once' }, up)); }
-      box.append(btn('Add ' + f.one, () => { const n = fresh({}); f.f.forEach(g => n[g.k] = g.t === 'list' ? [] : g.t === 'pick' ? g.o[0] : ''); l.push(n); touch(); draw(n._id); }));
+      box.append(btn('Add ' + f.one, () => { const n = fresh({}); f.f.forEach(g => n[g.k] = g.t === 'list' ? [] : g.t === 'pick' ? g.o[0] : ''); l.push(n); touch(); draw(n._id); }, 'add'));
     };
     draw(); return box;
   }
   function fresh(x) { x._id = 'n' + crypto.randomUUID().slice(0, 8); Object.values(x).forEach(v => Array.isArray(v) && v.forEach(fresh)); return x; }
+
+  function phead(id, title, help) {
+    const o = c.order.find(s => s.id === id), box = el('div', {}, el('h2', { textContent: title })); if (help) box.append(el('p', { textContent: help }));
+    const n = el('div', { className: 'phead' }, el('i', { innerHTML: icon(id) }), box);
+    if (o) { const k = el('input', { type: 'checkbox', className: 'sw', checked: o.on, onchange: () => { o.on = k.checked; touch(); nav(); } }); n.append(el('label', { className: 'switch' }, k, 'On page')); }
+    return n;
+  }
+
+  // Overview
+  const SAMPLE = /EXAMPLE|\/videos\/|\/photos\/example|Team member|Add a sentence about|Put the approved|Tell people what is|Say what the prize/;
+  const showing = () => c.order.filter(o => o.on);
+  function showHome() {
+    const f = $('#form'), need = missing().length, rows = (...k) => el('div', { className: 'rows' }, ...k);
+    const row = (id, a, b, go) => { const n = el('button', { type: 'button', onclick: () => open(go || id) }); n.innerHTML = icon(id); n.append(el('span', {}, a, ...(b ? [el('small', { textContent: b })] : []))); return n; };
+    const stat = (n, t, id, hot) => { const x = el('button', { type: 'button', onclick: () => open(id), className: hot ? 'hot' : '' }); x.append(el('b', { textContent: n }), el('span', { textContent: t })); return x; };
+    const fresh = b => b.list.filter(a => !a.read).length, na = fresh(INBOX.apps), ns = fresh(INBOX.svc);
+    f.replaceChildren(phead('home', 'Overview', 'What is new and what still needs your attention.'),
+      el('div', { className: 'stats' }, stat(na, na === 1 ? 'new application' : 'new applications', 'apps', na), stat(ns, ns === 1 ? 'new service request' : 'new service requests', 'svc', ns), stat(showing().length, `of ${c.order.length} sections turned on`, 'layout'), stat(need, 'phrases need Spanish', 'spanish')));
+    const mail = Object.entries(INBOX).flatMap(([id, b]) => b.list.map(a => [id, b, a])).sort((x, y) => y[2].at.localeCompare(x[2].at)).slice(0, 4);
+    f.append(el('h3', { textContent: 'Latest from customers' }), rows(...(mail.length ? mail.map(([id, b, a]) => row(id, b.who(a.data), `${b.one[0].toUpperCase() + b.one.slice(1)} · ${when(a)}`)) : [el('p', { textContent: INBOX.apps.note.startsWith('Only') ? 'Only the admin login can see what customers send.' : 'Nothing yet. Applications and service requests show up here.' })])));
+    const todo = showing().filter(o => SAMPLE.test(JSON.stringify(c[o.id])));
+    f.append(el('h3', { textContent: 'Still has examples' }), rows(...(todo.length ? todo.map(o => row(o.id, PANELS[o.id][0], 'Replace the examples or turn this section off')) : [el('p', { textContent: 'All examples are replaced.' })])));
+    const t = siteToday(), soon = [];
+    c.order.forEach(o => { if (!o.on) return; const add = (x, n) => { if (x.start > t) soon.push([x.start, o.id, n, 'Starts ' + niceDay(x.start)]); else if (x.end >= t) soon.push([x.end, o.id, n, 'Last day ' + niceDay(x.end)]); }; add(o, PANELS[o.id][0]); Object.values(c[o.id]).forEach(l => Array.isArray(l) && l.forEach(x => x.show !== 'no' && add(x, plain(x)))); });
+    if (soon.length) f.append(el('h3', { textContent: 'Schedule' }), rows(...soon.sort((a, b) => a[0].localeCompare(b[0])).slice(0, 8).map(([, id, n, d]) => row(id, n, d))));
+  }
 
   // Spanish tab
   const missing = () => [...collectText(c).values()].flatMap(g => [...g]).filter(k => !(c.es?.[k] || spanish[k]));
@@ -134,7 +173,7 @@
     const f = $('#form'), need = missing(), all = collectText(c); c.es ||= {};
     const row = k => { const i = el('textarea', { rows: Math.min(8, Math.ceil(k.length / 45) + 1), value: c.es[k] ?? spanish[k] ?? '', lang: 'es' });
       i.oninput = () => { const v = i.value.trim(); if (v && v !== spanish[k]) c.es[k] = v; else delete c.es[k]; touch(); nav(); }; return el('label', { textContent: k }, i); };
-    f.append(el('h2', { textContent: 'Spanish' }), el('p', { className: 'help', textContent: 'Visitors switch with English | Español at the top of the page. The preview shows Spanish while this panel is open. When you change English text elsewhere, it is listed here until you add its Spanish.' }));
+    f.append(phead('spanish', 'Spanish', 'Visitors switch with English | Español at the top of the page. The preview shows Spanish while this panel is open. When you change English text elsewhere, it is listed here until you add its Spanish.'));
     if (need.length) f.append(el('h3', { textContent: `Needs Spanish (${need.length})` }), ...need.map(row));
     else f.append(el('p', { textContent: 'Everything has Spanish wording.' }));
     f.append(el('h3', { textContent: 'All wording' }));
@@ -154,19 +193,19 @@
   async function loadBox(b) {
     try { const r = await fetch(b.url); if (r.status === 403) { b.list = []; b.note = `Only the admin login can see ${b.title.toLowerCase()}.`; } else if (!r.ok) throw 0; else { b.list = await r.json(); b.note = `No ${b.title.toLowerCase()} yet.`; } }
     catch { b.note = `${b.title} could not be loaded. Click Refresh to try again.`; }
-    nav();
+    nav(); if (cur === 'home') showHome();
   }
   const loadAll = () => Object.values(INBOX).forEach(loadBox);
   const change = async (b, a, method, body) => { const r = await fetch(`${b.url}/${a.id}`, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }); if (!r.ok) throw 0; };
   function showBox(b) {
     const f = $('#form'), Ask = Object.entries(b.ask); f.className = 'app-list';
-    f.replaceChildren(el('h2', { textContent: b.title }), el('p', { className: 'help', textContent: 'These hold personal information. Only the admin login can see them. Delete the ones you no longer need.' }),
+    f.replaceChildren(phead(b === INBOX.apps ? 'apps' : 'svc', b.title, 'These hold personal information. Only the admin login can see them. Delete the ones you no longer need.'),
       el('div', { className: 'btns' }, btn('Refresh', async () => { await loadBox(b); showBox(b); }), btn('Download spreadsheet', () => {
         const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
         dl(b.file, '\ufeff' + [['Received', ...(b.statuses ? ['Status'] : []), ...Object.values(b.ask)], ...b.list.map(a => [when(a), ...(b.statuses ? [a.status] : []), ...Object.keys(b.ask).map(k => a.data[k])])].map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv'); })), el('br'));
-    if (!b.list.length) f.append(el('p', { textContent: b.note }));
+    if (!b.list.length) f.append(el('p', { className: 'empty', textContent: b.note }));
     b.list.forEach(a => {
-      const tag = el('span', { className: 'new', textContent: 'New' }), sub = () => [when(a), b.sub(a.data), b.statuses && a.status !== 'New' && a.status].filter(Boolean).join(' · '), small = el('small', { textContent: sub() }), s = el('summary', {}, ...(a.read ? [] : [tag]), b.who(a.data), small);
+      const tag = el('span', { className: 'new', textContent: 'New' }), sub = () => [when(a), b.sub(a.data), b.statuses && a.status !== 'New' && a.status].filter(Boolean).join(' · '), small = el('small', { textContent: sub() }), s = el('summary', {}, el('span', { className: 'n' }, b.who(a.data), small), ...(a.read ? [] : [tag]));
       const list = el('dl'); Ask.forEach(([k, l]) => { if (a.data[k]) list.append(el('dt', { textContent: l }), el('dd', { textContent: a.data[k] })); });
       const pics = el('div', { className: 'shots' }), body = el('div', { className: 'body' });
       if (b.statuses) { const p = el('select', {}, ...b.statuses.map(x => new Option(x, x, false, x === a.status))); p.onchange = async () => { try { await change(b, a, 'PATCH', { status: p.value }); a.status = p.value; small.textContent = sub(); status('Status saved'); } catch { p.value = a.status; status('The status was not saved. Try again.'); } }; body.append(el('label', { textContent: 'Status' }, p)); }
@@ -180,20 +219,22 @@
   function open(id) {
     const was = cur; cur = id; const f = $('#form'); f.replaceChildren(); f.scrollTop = 0; f.className = ''; nav();
     if ((was === 'spanish') !== (id === 'spanish')) refresh();
+    document.body.classList.remove('menu'); $('#menu').ariaExpanded = 'false';
+    if (id === 'home') { showHome(); return; }
     if (id === 'spanish') { showSpanish(); return; }
     if (INBOX[id]) { const b = INBOX[id]; showBox(b); loadBox(b).then(() => cur === id && !$('#form details[open]') && showBox(b)); return; }
     if (id === 'layout') {
-      f.append(el('h2', { textContent: 'Section order' }), el('p', { className: 'help', textContent: 'Move sections up or down. Uncheck one to take it off the page. Use Dates to make one come on and go off by itself.' }));
+      f.append(phead('layout', 'Section order', 'Move sections up or down. Switch one off to take it off the page. Use Dates to make one come on and go off by itself.'));
       const pd = el('input', { type: 'date', value: previewDay, oninput: () => { previewDay = pd.value; refresh(); } }); f.append(el('label', { textContent: 'See the preview as of this day' }, pd));
-      c.order.forEach((s, i) => { const k = el('input', { type: 'checkbox', checked: s.on, onchange: () => { s.on = k.checked; touch(); nav(); } });
+      c.order.forEach((s, i) => { const k = el('input', { type: 'checkbox', className: 'sw', checked: s.on, onchange: () => { s.on = k.checked; touch(); nav(); } });
         const n = PANELS[s.id][0]; const up = btn('↑', () => move(c.order, i, -1, () => open('layout'))), dn = btn('↓', () => move(c.order, i, 1, () => open('layout')));
         up.ariaLabel = 'Move ' + n + ' up'; dn.ariaLabel = 'Move ' + n + ' down'; up.disabled = !i; dn.disabled = i === c.order.length - 1;
         f.append(el('div', { className: 'sect' }, el('label', {}, k, n), up, dn, el('details', { className: 'when', open: !!(s.start || s.end) }, el('summary', { textContent: 'Dates' }), ...DATES.map(g => field(s, g))))); });
       f.append(el('h3', { textContent: 'Start over' }), btn('Put everything back to the start', () => { if (confirm('Replace all of your edits with the starting page? Nothing is final until you click Save.')) { c = copy(start); touch(); open('layout'); } }, 'danger'));
     } else if (id === 'notes') {
-      f.append(el('h2', { textContent: 'Notes for developers' }), el('p', { className: 'help', textContent: 'These go in the change list. They do not show on the page.' }), field(c, A('notes', 'Notes')));
+      f.append(phead('notes', 'Notes for developers', 'These go in the change list. They do not show on the page.'), field(c, A('notes', 'Notes')));
       f.querySelector('textarea').rows = 14;
-    } else { const [t, fs, help] = PANELS[id]; f.append(el('h2', { textContent: t })); if (help) f.append(el('p', { className: 'help', textContent: help })); f.append(...fs.map(g => field(c[id], g)));
+    } else { const [t, fs, help] = PANELS[id]; f.append(phead(id, t, help)); f.append(...fs.map(g => field(c[id], g)));
       if (id === 'promo') { // copy a product that is already on the page
         const from = [...c.available.items, ...c.deals.items1, ...c.deals.items2].filter((x, i, l) => l.findIndex(y => y.stock === x.stock) === i), pick = el('select', {}, new Option('Choose a product', ''), ...from.map((x, i) => new Option(`${x.name} ($${x.price})`, i)));
         pick.onchange = () => { const x = from[pick.value]; if (!x) return; c.promo.items.push(fresh({ show: 'yes', img: x.img, name: x.name, text: x.brand, price: x.price, terms: `${x.payments} weeks · cash $${x.cash}`, cta: 'Get it now', link: x.link })); touch(); open('promo'); status('Added to promo products. Click Save to keep it.'); };
@@ -201,10 +242,28 @@
       } if (ready) send({ goto: id }); }
   }
   function nav() {
-    const off = id => c.order.some(s => s.id === id && !s.on);
-    const need = missing().length, inboxes = Object.entries(INBOX).map(([id, b]) => { const n = b.list.filter(a => !a.read).length; return btn(b.title + (n ? ` (${n} new)` : ''), () => open(id), 'apps' + (cur === id ? ' on' : '')); });
-    $('#nav').replaceChildren(...inboxes, ...[['layout', 'Section order'], ['menu'], ...c.order.map(s => [s.id]), ['footer'], ['spanish', 'Spanish' + (need ? ` (${need} missing)` : '')], ['notes', 'Notes for developers']].map(([id, t]) => btn(t || PANELS[id][0], () => open(id), (id === cur ? 'on' : '') + (off(id) ? ' off' : ''))));
+    const names = { home: 'Overview', layout: 'Section order', spanish: 'Spanish', notes: 'Notes for developers' }, need = missing().length, box = $('#nav'), at = box.scrollTop;
+    box.replaceChildren(...GROUPS.flatMap(([g, ids]) => [...(g ? [el('h2', { textContent: g })] : []), ...ids.map(id => {
+      const b = INBOX[id], n = b ? b.list.filter(a => !a.read).length : 0, off = c.order.some(s => s.id === id && !s.on);
+      const x = el('button', { type: 'button', onclick: () => open(id), className: (b ? 'apps' : '') + (id === cur ? ' on' : '') + (off ? ' off' : '') }); if (id === cur) x.setAttribute('aria-current', 'page');
+      x.innerHTML = icon(id); x.append(el('span', { className: 'n', textContent: b ? b.title : names[id] || PANELS[id][0] }));
+      const tag = n ? n + ' new' : off ? 'Off' : id === 'spanish' && need ? need + ' missing' : ''; if (tag) x.append(el('small', { textContent: tag, className: n || need && id === 'spanish' ? 'hot' : '' }));
+      return x; })]));
+    box.scrollTop = at;
   }
+
+  // Preview size
+  let size = 'desk';
+  function fit() {
+    const st = $('#stage'), p = $('#preview'), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
+    const phone = size === 'phone', pw = phone ? 406 : Math.max(1240, w), k = phone ? Math.min(1, h / 700, w / pw) : w / pw, ph = phone ? Math.min(860, h / k) : h / k;
+    Object.assign(p.style, { width: pw + 'px', height: ph + 'px', transform: `scale(${k})`, left: phone ? Math.max(0, (w - pw * k) / 2) + 'px' : '0' });
+  }
+  new ResizeObserver(fit).observe($('#stage'));
+  document.querySelectorAll('[data-size]').forEach(b => { b.onclick = () => { size = b.dataset.size; $('#view').classList.toggle('phone', size === 'phone'); document.querySelectorAll('[data-size]').forEach(x => x.setAttribute('aria-pressed', x === b)); fit(); }; });
+  $('#menu').onclick = () => { $('#menu').ariaExpanded = String(document.body.classList.toggle('menu')); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('menu'); $('#menu').ariaExpanded = 'false'; } });
+  $('#main').addEventListener('click', e => { if (!e.target.closest('#menu')) { document.body.classList.remove('menu'); $('#menu').ariaExpanded = 'false'; } });
 
   // Change list: compares the current content with the original page
   function diff(a, b, fs, where, out) {
@@ -277,5 +336,5 @@
       status(files.length + ' files downloaded. Keep them together in one folder.');
     } catch { status('The export did not finish. Try again.'); }
   };
-  status(rev ? '' : 'Showing the original page'); open('layout'); loadAll(); setInterval(loadAll, 120000);
+  status(rev ? '' : 'No saved edits yet'); open('home'); loadAll(); setInterval(loadAll, 120000);
 })();
