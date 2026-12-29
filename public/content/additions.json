@@ -43,6 +43,30 @@
   [
    "promo",
    "banners"
+  ],
+  [
+   "game",
+   "promo"
+  ],
+  [
+   "heroes",
+   "deals"
+  ],
+  [
+   "events",
+   "perks"
+  ],
+  [
+   "photos",
+   "reviews"
+  ],
+  [
+   "team",
+   "photos"
+  ],
+  [
+   "service",
+   "delivery"
   ]
  ],
  "promo": {
@@ -71,5 +95,125 @@
     "link": "https://www.texascitypremier.com/furniture/dinning-room/ashley-94204"
    }
   ]
+ },
+ "heroes": {
+  "title": "Thank you for your service",
+  "text": "We have special offers for veterans, active military and first responders.",
+  "items": [
+   {
+    "_id": "h1",
+    "title": "Veterans and active military",
+    "text": "EXAMPLE: put your approved offer here"
+   },
+   {
+    "_id": "h2",
+    "title": "Police, fire and EMS",
+    "text": "EXAMPLE: put your approved offer here"
+   }
+  ],
+  "note": "Show your ID at the store to get your offer.",
+  "cta": "Apply now",
+  "link": "/application/"
+ },
+ "game": {
+  "title": "Find the snowman!",
+  "text": "He is hiding behind one of these trees. Keep looking until you find him, and get a special offer.",
+  "theme": "Snowman in the trees",
+  "prize": "EXAMPLE: put your approved offer here",
+  "code": "EXAMPLE",
+  "fine": "Everyone who finds him gets the same offer. Ask the store for details.",
+  "cta": "Apply now",
+  "link": "/application/"
+ },
+ "events": {
+  "title": "Local events and giveaways",
+  "items": [
+   {
+    "_id": "e1",
+    "type": "Event",
+    "title": "EXAMPLE: Customer appreciation day",
+    "date": "",
+    "time": "10 AM to 2 PM",
+    "place": "Premier Rental-Purchase Texas City",
+    "text": "Tell people what is happening and who can come.",
+    "img": "",
+    "rules": "",
+    "cta": "",
+    "link": "",
+    "start": "",
+    "end": ""
+   },
+   {
+    "_id": "e2",
+    "type": "Giveaway",
+    "title": "EXAMPLE: Monthly giveaway",
+    "date": "",
+    "time": "",
+    "place": "",
+    "text": "Say what the prize is and how to enter.",
+    "img": "",
+    "rules": "Put the approved giveaway rules here.",
+    "cta": "",
+    "link": "",
+    "start": "",
+    "end": ""
+   }
+  ]
+ },
+ "photos": {
+  "title": "Delivered to happy customers",
+  "text": "",
+  "items": [
+   {
+    "_id": "d1",
+    "ok": "yes",
+    "img": "/photos/example-1.svg",
+    "title": "New sofa"
+   },
+   {
+    "_id": "d2",
+    "ok": "yes",
+    "img": "/photos/example-2.svg",
+    "title": "Washer and dryer"
+   },
+   {
+    "_id": "d3",
+    "ok": "yes",
+    "img": "/photos/example-3.svg",
+    "title": "Big screen TV"
+   }
+  ]
+ },
+ "team": {
+  "title": "Meet the team",
+  "text": "The people who help you at the store and at your door.",
+  "items": [
+   {
+    "_id": "t1",
+    "img": "/photos/example-person.svg",
+    "name": "Team member",
+    "role": "Store manager",
+    "text": "Add a sentence about this person."
+   },
+   {
+    "_id": "t2",
+    "img": "/photos/example-person.svg",
+    "name": "Team member",
+    "role": "Sales",
+    "text": "Add a sentence about this person."
+   },
+   {
+    "_id": "t3",
+    "img": "/photos/example-person.svg",
+    "name": "Team member",
+    "role": "Delivery",
+    "text": "Add a sentence about this person."
+   }
+  ]
+ },
+ "service": {
+  "title": "Need service on something you rent?",
+  "text": "Tell us what is wrong and add a photo. We will call you.",
+  "cta": "Request service"
  }
 }

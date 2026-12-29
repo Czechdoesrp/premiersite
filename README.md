@@ -4,6 +4,7 @@ A password-protected working copy of the Texas City store page. It is not the li
 
 - `/` is the draft page
 - `/application/` is the online application form
+- `/service/` is the service request form
 - `/admin.html` is the admin panel
 
 ## Updating a site you already set up
@@ -62,6 +63,18 @@ Have a fluent speaker read it before it goes live, and have the company approve 
 ### Promo products
 
 Open **Promo products** to add or edit the large product cards on the homepage. You can also copy in a product that is already on the page. Set **Show on homepage** to no to hide one for later.
+
+### Scheduling
+
+Banners, promo cards, promo products, videos and events have a **first day** and **last day**. Whole sections do too, under **Section order > Dates**. They come on and go off by themselves, by Texas City time. Blank means always on. Use **See the preview as of this day** to check a future date.
+
+### Sections with examples to replace
+
+**Game**, **Hero discount**, **Events and giveaways**, **Delivery photos** and **Meet the team** start with examples. Offers and giveaway rules need Premier's approval. A delivery photo shows only after you mark that the customer agreed.
+
+### Service requests
+
+Requests show up under **Service requests** in the admin panel, with photos. Set each one to New, Scheduled or Done.
 
 ### Videos
 

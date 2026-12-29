@@ -16,9 +16,18 @@
     return lang !== 'es' ? s : dict[k] || (auto ? k.replace(auto[0], auto[1]) : s);
   };
   const APPLY_TEXT = ['Sending...', 'Application sent', 'The Texas City store has your application and will contact you. Sending it is not an approval.', 'Questions? Call', 'Back to the store page', 'Your application was not sent. Nothing you typed was lost. Please try again, or call 409-908-9600.'];
+  const SERVICE_TEXT = ['Request sent', 'The Texas City store has your service request and will call you.', 'Your request was not sent. Nothing you typed was lost. Please try again, or call 409-908-9600.', 'One of those photos could not be read. Try a JPG or PNG, or send the request without it.', 'Please choose up to 3 photos.'];
   window.setLanguage = (l, d) => { lang = l; dict = d || {}; };
-  window.collectText = c => { seen = new Map(); group = 'menu'; renderPage(c); group = 'application'; renderApplication(true); APPLY_TEXT.forEach(tr); const out = seen; seen = null; return out; };
+  window.collectText = c => { seen = new Map(); group = 'menu'; renderPage(c); tr('Giveaway'); tr('Event'); group = 'application'; renderApplication(true); APPLY_TEXT.forEach(tr); group = 'request'; renderService(true); SERVICE_TEXT.forEach(tr); const out = seen; seen = null; return out; };
   const t = s => e(tr(s));
+  // Scheduling: things show only between their first and last day, by Texas City time.
+  const realToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+  let day = null;
+  window.setToday = d => { day = d || null; };
+  window.siteToday = () => day || realToday();
+  const inDates = (x, end = x.end) => seen || ((!x.start || x.start <= siteToday()) && (!end || siteToday() <= end));
+  const live = l => (l || []).filter(x => x.show !== 'no' && x.ok !== 'no' && inDates(x));
+  const longDay = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }); } catch { return d; } };
   const u = s => { s = String(s ?? '').trim(); return /^(https?:|tel:|mailto:|\/|#)/i.test(s) ? e(s) : '#'; };
   const im = s => { s = String(s ?? '').trim(); return /^(https?:|\/|data:image\/)/i.test(s) ? e(s) : ''; };
   const vid = (s, title) => { // YouTube link, video link or uploaded video
@@ -30,7 +39,7 @@
   const each = (l, f) => (l || []).map(f).join('');
   const heart = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.5 2.9c0 6.2-8.5 11.2-8.5 11.2z"/></svg>';
   const card = p => `
-<article class="card">
+<article class="card" data-item="${e(JSON.stringify({ name: p.name, brand: p.brand, price: p.price, payments: p.payments, cash: p.cash, stock: p.stock, cond: tr(p.cond) }))}">
   <button type="button" class="fav" aria-label="${t('Add to favorites')}">${heart}</button>
   <a class="ph" href="${u(p.link)}"><img src="${im(p.img)}" alt="${e(p.name)}" loading="lazy"></a>
   <div class="tags">${p.badge ? `<span class="badge">${t(p.badge)}</span>` : ''}${p.cond ? `<span class="badge ${/^new$/i.test(p.cond) ? 'new' : 'used'}">${t(p.cond)}</span>` : ''}</div>
@@ -41,8 +50,13 @@
   <div class="stock">${t('In stock today')}</div>
   <div class="meta no">${t('Stock #')} ${e(p.stock)}</div>
   <button type="button" class="btn primary sm">${t('Add to cart')}</button>
+  <label class="cmp"><input type="checkbox"> ${t('Compare')}</label>
 </article>`;
   const head = (title, m, l, h = 'h2') => `<div class="row between"><${h}>${t(title)}</${h}><a class="b small" href="${u(l)}">${t(m)}</a></div>`;
+  const TREE = '<svg class="hide" viewBox="0 0 100 130" aria-hidden="true"><path d="M44 108h12v18H44z" fill="#7A4A21"/><path d="M50 4 78 44H64l22 32H70l24 34H6l24-34H14l22-32H22z" fill="#1F7A4D"/><path d="M50 4 60 19H40z" fill="#fff"/><g fill="#FFCB6B"><circle cx="42" cy="50" r="4"/><circle cx="61" cy="70" r="4"/><circle cx="36" cy="92" r="4"/><circle cx="70" cy="98" r="4"/></g></svg>';
+  const SNOWMAN = '<svg class="find" viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="94" r="32" fill="#fff" stroke="#B9C3D1" stroke-width="2"/><circle cx="50" cy="46" r="22" fill="#fff" stroke="#B9C3D1" stroke-width="2"/><path d="M30 24h40v6H30zM37 4h26v20H37z" fill="#17324D"/><circle cx="43" cy="42" r="3"/><circle cx="58" cy="42" r="3"/><path d="M50 47l18 5-18 4z" fill="#F08A24"/><path d="M31 63h38v8H31z" fill="#B42318"/><path d="M60 69h9v18h-9z" fill="#B42318"/><circle cx="50" cy="88" r="3"/><circle cx="50" cy="102" r="3"/></svg>';
+  const BOX = '<svg class="hide" viewBox="0 0 100 130" aria-hidden="true"><path d="M14 58h72v64H14z" fill="#275674"/><path d="M8 42h84v20H8z" fill="#1B3C6D"/><path d="M43 42h14v80H43z" fill="#FFCB6B"/><path d="M50 42C30 40 20 14 34 12c10-1 16 16 16 30 0-14 6-31 16-30 14 2 4 28-16 30z" fill="none" stroke="#FFCB6B" stroke-width="7"/></svg>';
+  const STAR = '<svg class="find" viewBox="0 0 100 130" aria-hidden="true"><path d="M50 18l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 50l31-4z" fill="#FFCB6B" stroke="#B9741A" stroke-width="3" stroke-linejoin="round"/></svg>';
   const S = {
     store: ['store-strip', s => `
 <div>
@@ -54,20 +68,31 @@
 </div>
 <div class="row" style="gap:8px">${s.apply ? `<a class="btn primary sm" href="${u(s.applyLink)}">${t(s.apply)}</a>` : ''}<a class="btn sm" href="https://www.premierrents.com/stores">${t('Hours, map & contact')}</a><a class="btn ghost sm" href="tel:${e(String(s.phone).replace(/[^\d+]/g, ''))}">${t('Call')}</a><a class="btn ghost sm" href="https://www.premierrents.com/locations">${t('Change store')}</a></div>`],
     banners: ['stack g16', s => `
-${(s.items || []).length ? `<div class="hero">${each(s.items, (b, i) => `
+${live(s.items).length ? `<div class="hero">${each(live(s.items), (b, i) => `
   <a class="slide${i ? '' : ' on'}" href="${u(b.link)}"><img src="${im(b.img)}" alt="${t(b.alt)}"></a>`)}
-  <div class="ctl" data-w-of="${t('of')}" data-w-pause="${t('Pause')}" data-w-play="${t('Play')}"><button type="button" data-prev aria-label="${t('Previous banner')}">‹</button><span class="count">1 ${t('of')} ${s.items.length}</span><button type="button" data-next aria-label="${t('Next banner')}">›</button><button type="button" data-pause>${t('Pause')}</button></div>
+  <div class="ctl" data-w-of="${t('of')}" data-w-pause="${t('Pause')}" data-w-play="${t('Play')}"><button type="button" data-prev aria-label="${t('Previous banner')}">‹</button><span class="count">1 ${t('of')} ${live(s.items).length}</span><button type="button" data-next aria-label="${t('Next banner')}">›</button><button type="button" data-pause>${t('Pause')}</button></div>
 </div>` : ''}
-<div class="grid g2 promos">${each(s.promos, (p, i) => `
+<div class="grid g2 promos">${each(live(s.promos), (p, i) => `
   <a class="promo${i ? '' : ' warm'}" href="${u(p.link)}"><span class="eye">${t(p.eye)}</span><span class="t">${t(p.title)}</span><span class="small muted">${t(p.text)}</span><span class="small go">${t(p.cta)}</span></a>`)}
 </div>`],
-    promo: ['promoted', s => { const l = (s.items || []).filter(p => p.show !== 'no'); return l.length ? `<h2>${t(s.title)}</h2><div class="pgrid">${each(l, p => `
+    promo: ['promoted', s => { const l = live(s.items); return l.length ? `<h2>${t(s.title)}</h2><div class="pgrid">${each(l, p => `
 <article class="pcard"><div class="pinfo"><h3>${e(p.name)}</h3><p>${t(p.text)}</p>${p.terms ? `<p class="tiny muted">${t(p.terms)}</p>` : ''}<a class="btn primary sm" href="${u(p.link)}">${t(p.cta || 'Get it now')}</a></div><img src="${im(p.img)}" alt="${e(p.name)}" loading="lazy">${p.price ? `<div class="pprice"><b><sup>$</sup>${e(p.price)}</b><span>${t('/ week*')}</span></div>` : ''}</article>`)}</div>` : ''; }],
     whatsnew: ['whatsnew', s => `<h2 class="shout"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26h10L44 10v44L18 38H8z" fill="#FFCB6B"/><path d="M14 38h10l5 16h-9z" fill="#DCE4EF"/><path d="M50 22c5 5 5 15 0 20M55 15c9 9 9 25 0 34" fill="none" stroke="#FFCB6B" stroke-width="4" stroke-linecap="round"/></svg><span><span class="script">${t(s.script)}</span> <span class="caps">${t(s.title)}</span></span></h2>
-<div class="vrow"><button type="button" class="vbtn" data-v="-1" aria-label="${t('Previous videos')}">‹</button><div class="vids">${each(s.items, v => `
+<div class="vrow"><button type="button" class="vbtn" data-v="-1" aria-label="${t('Previous videos')}">‹</button><div class="vids">${each(live(s.items), v => `
   <figure>${vid(v.video, tr(v.title))}<figcaption>${t(v.title)}</figcaption></figure>`)}
 </div><button type="button" class="vbtn" data-v="1" aria-label="${t('More videos')}">›</button></div>`],
     perks: ['perks', s => `<div class="pv">${vid(s.video, tr(s.title))}</div><div class="pt"><h2>${t(s.title)} <span class="script">${t(s.script)}</span></h2>${s.cta ? `<a class="btn gold" href="${u(s.link)}">${t(s.cta)}</a>` : ''}</div>`],
+    heroes: ['heroes', s => `<div><h2>${t(s.title)}</h2><p>${t(s.text)}</p>${s.cta ? `<a class="btn gold" href="${u(s.link)}">${t(s.cta)}</a>` : ''}</div>
+<div class="hcard">${each(s.items, x => `<h3>${t(x.title)}</h3><p>${t(x.text)}</p>`)}<p class="tiny">${t(s.note)}</p></div>`],
+    game: ['game', s => { const box = /gift/i.test(s.theme); return `<h2>${t(s.title)}</h2><p>${t(s.text)}</p>
+<div class="spots" data-code="${e(s.code)}" data-no="${t('Not here. Try another one!')}">${each([1, 2, 3, 4, 5], n => `<button type="button" class="spot" aria-label="${t(box ? 'Gift box' : 'Tree')} ${n}">${box ? BOX + STAR : TREE + SNOWMAN}</button>`)}</div>
+<p class="gmsg" role="status"></p>
+<div class="offer" hidden><h3 tabindex="-1">${t('You found it!')}</h3><b>${t(s.prize)}</b>${s.code ? `<p>${t('Your code:')} <strong>${e(s.code)}</strong></p>` : ''}<p class="tiny">${t(s.fine)}</p><div class="row">${s.cta ? `<a class="btn primary sm" href="${u(s.link)}">${t(s.cta)}</a>` : ''}<button type="button" class="btn sm" data-again>${t('Play again')}</button></div></div>`; }],
+    events: ['stack g16', s => { const l = (s.items || []).filter(x => inDates(x, x.end || x.date)); return l.length ? `<h2>${t(s.title)}</h2><div class="events">${each(l, x => `
+<article class="event">${x.img ? `<img src="${im(x.img)}" alt="" loading="lazy">` : ''}<div><span class="badge ${x.type === 'Giveaway' ? 'give' : ''}">${t(x.type)}</span><h3>${t(x.title)}</h3>${x.date || x.time ? `<p class="b">${[x.date && e(longDay(x.date)), x.time && t(x.time)].filter(Boolean).join(' · ')}</p>` : ''}${x.place ? `<p class="muted">${e(x.place)}</p>` : ''}<p>${t(x.text)}</p>${x.rules ? `<details><summary>${t('Rules')}</summary><p>${t(x.rules)}</p></details>` : ''}${x.cta ? `<a class="btn primary sm" href="${u(x.link)}">${t(x.cta)}</a>` : ''}</div></article>`)}</div>` : ''; }],
+    photos: ['stack g16', s => { const l = live(s.items); return l.length ? `<h2>${t(s.title)}</h2>${s.text ? `<p>${t(s.text)}</p>` : ''}<div class="gallery">${each(l, x => `<figure><img src="${im(x.img)}" alt="${t(x.title || 'Delivery photo')}" loading="lazy">${x.title ? `<figcaption>${t(x.title)}</figcaption>` : ''}</figure>`)}</div>` : ''; }],
+    team: ['stack g16', s => (s.items || []).length ? `<h2>${t(s.title)}</h2>${s.text ? `<p>${t(s.text)}</p>` : ''}<div class="team">${each(s.items, x => `<div class="member"><img src="${im(x.img)}" alt="" loading="lazy"><h3>${e(x.name)}</h3><p class="b small">${t(x.role)}</p><p class="small">${t(x.text)}</p></div>`)}</div>` : ''],
+    service: ['service', s => `<div><h2>${t(s.title)}</h2><p>${t(s.text)}</p></div><a class="btn primary" href="/service/">${t(s.cta)}</a>`],
     categories: ['stack g16', s => `${head(s.title, s.more, s.link)}
 <div class="grid g8">${each(s.items, x => `
   <a class="tile" href="${u(x.link)}"><span class="ph"><img src="${im(x.img)}" alt=""></span><span><span class="name">${t(x.name)}</span><br><span class="count">${t(x.count)}</span></span></a>`)}
@@ -112,6 +137,17 @@ ${draft ? `<p class="testing">${t('This form is a draft for testing. Please ente
 <div class="fg two"><div><b>${t('For renter')} <i>*</i></b><label class="check"><input type="checkbox" name="renterOver18" value="Yes" required>${ok()}</label></div><div><b>${t('For co-renter')}</b><label class="check"><input type="checkbox" name="coRenterOver18" value="Yes">${ok()}</label></div></div></fieldset>
 <p id="apply-error" role="alert"></p><button type="submit" class="btn primary">${t('Submit application')}</button>
 </form></section>`;
+  window.renderService = draft => `<section class="apply"><h1>${t('Service Request')}</h1>
+${draft ? `<p class="testing">${t('This form is a draft for testing. Please enter made-up information only.')}</p>` : ''}
+<p>${t('If you smell gas or see smoke or fire, leave right away and call 911.')}</p>
+<form id="service"><input type="hidden" name="language" value="${lang === 'es' ? 'Spanish' : 'English'}">
+<p class="tiny muted">${t('Fields marked * are required.')}</p>
+<fieldset><legend>${t('Your information')}</legend><div class="fg">${F('name', 'Full name', 1, 'text', 'name')}${F('phone', 'Phone', 1, 'tel', 'tel')}${F('email', 'Email address', 0, 'email', 'email')}${F('street', 'Street address', 1, 'text', 'street-address')}${F('city', 'City', 1, 'text', 'address-level2')}${F('zip', 'ZIP', 1, 'text', 'postal-code')}</div></fieldset>
+<fieldset><legend>${t('What needs service')}</legend><div class="fg">${F('item', 'Item, such as washer or sofa', 1)}${Q('problem', 'Type of problem', ['Not working', 'Damaged', 'Missing part', 'Delivery or setup', 'Other'], 1)}${Q('bestTime', 'Best time to call', ['Morning', 'Afternoon', 'Any time'])}</div>
+<label class="full">${t('What is happening?')} <i>*</i><textarea name="details" rows="5" maxlength="1000" required></textarea></label>
+<label class="full">${t('Photos (optional, up to 3)')}<input type="file" id="photos" accept="image/*" multiple></label></fieldset>
+<p id="apply-error" role="alert"></p><button type="submit" class="btn primary">${t('Send request')}</button>
+</form></section>`;
   window.renderPage = (c, inside) => {
     const m = c.menu, f = c.footer, P = 'https://www.premierrents.com';
     return `<div data-section="menu">
@@ -128,9 +164,10 @@ ${draft ? `<p class="testing">${t('This form is a draft for testing. Please ente
 <nav class="depts" aria-label="${t('Departments')}"><div class="wrap">${each(m.items, x => `<a${x.gold ? ' class="hot"' : ''} href="${u(x.link)}">${t(x.text)}${x.count ? ` <span class="n">${e(x.count)}</span>` : ''}</a>`)}</div></nav></header>
 </div>
 <main><div class="wrap">
-${inside || each((c.order || []).filter(o => o.on && S[o.id]), o => (group = o.id, '') + `<section data-section="${o.id}" class="${S[o.id][0]}">${S[o.id][1](c[o.id])}</section>\n`)}</div></main>${group = 'footer', ''}
+${inside || each((c.order || []).filter(o => o.on && S[o.id] && inDates(o)), o => (group = o.id, '') + `<section data-section="${o.id}" class="${S[o.id][0]}">${S[o.id][1](c[o.id])}</section>\n`)}</div></main>${group = 'footer', ''}
 <footer class="footer" data-section="footer"><div class="wrap cols">${each(f.cols, (k, i) => `<div class="col"><b>${t(k.title)}</b>${each(k.links, l => `<a${i === f.cols.length - 1 ? ' class="app"' : ''} href="${u(l.link)}">${t(l.text)}</a>`)}</div>`)}</div>
 <div class="copy">${t(f.copy)}</div></footer>
+<div id="compare" data-l="${e(JSON.stringify(Object.fromEntries(['Compare', 'Compare items', 'Clear', 'Close', 'Remove', 'Choose at least 2', 'You can compare up to 3 items', 'Condition', 'Weekly price', 'Number of payments', 'Total of payments', 'Cash price', 'Stock #', 'Total of payments does not include tax or optional services.'].map(k => [k, tr(k)]))))}"></div>
 <div class="pat"><i>P</i><span>PAT</span></div>`;
   };
 })();

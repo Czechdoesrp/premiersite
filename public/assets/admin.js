@@ -2,16 +2,23 @@
   const $ = s => document.querySelector(s), copy = o => JSON.parse(JSON.stringify(o));
   const T = (k, l) => ({ k, l }), A = (k, l) => ({ k, l, t: 'area' }), I = (k, l) => ({ k, l, t: 'img' }), O = (k, l, o) => ({ k, l, t: 'pick', o }), L = (k, l, one, f) => ({ k, l, t: 'list', one, f });
   const V = (k, l) => ({ k, l, t: 'video' });
+  const D = (k, l) => ({ k, l, t: 'date' }), DATES = [D('start', 'First day to show (optional)'), D('end', 'Last day to show (optional)')];
   const link = T('link', 'Link'), text = T('text', 'Text');
   const product = [I('img', 'Photo'), T('name', 'Product name'), T('brand', 'Brand'), T('price', 'Weekly price ($)'), T('payments', 'Number of payments'), T('cash', 'Cash price ($)'), T('stock', 'Stock number'), O('cond', 'Condition', ['New', 'Used', '']), O('badge', 'Extra label', ['', 'Most rented', 'Clearance', 'Special']), link];
   // What each panel can edit. k = name in the saved content, l = label shown here.
   const PANELS = {
     menu: ['Top bar and menu', [I('logo', 'Logo'), T('storeName', 'Store name in top bar'), T('search', 'Search box hint'), L('top', 'Top bar links', 'link', [text, link]), L('items', 'Menu items', 'menu item', [text, link, T('count', 'Number bubble (optional)'), O('gold', 'Gold text', ['', 'yes'])])]],
     store: ['Store info', [T('title', 'Heading'), T('city', 'City (blue text)'), A('intro', 'Description'), T('address', 'Address'), T('phone', 'Phone'), T('hours', 'Hours label'), T('brand', 'Small text above heading'), T('rating', 'Google rating'), T('ratingText', 'Review count'), T('apply', 'Application button text'), T('applyLink', 'Application button link')], 'The phone, address and hours also appear in the Questions and About panels. Change them there too.'],
-    banners: ['Banners and promos', [L('items', 'Banners', 'banner', [I('img', 'Banner picture (3 times as wide as tall)'), T('alt', 'Description of the picture'), link]), L('promos', 'Promo cards', 'promo card', [T('eye', 'Small heading'), T('title', 'Title'), A('text', 'Text'), T('cta', 'Link text'), link])]],
-    promo: ['Promo products', [T('title', 'Heading'), L('items', 'Promo products', 'promo product', [O('show', 'Show on homepage', ['yes', 'no']), I('img', 'Photo'), T('name', 'Product name'), A('text', 'Short description'), T('price', 'Weekly price ($)'), T('terms', 'Term and cash price, such as 78 weeks · cash $779.99'), T('cta', 'Button text'), link])], 'Set "Show on homepage" to no to hide a product without deleting it. Show the term and cash price whenever you show a weekly price.'],
-    whatsnew: ["What's new videos", [T('script', 'Heading, first line'), T('title', 'Heading, second line'), L('items', 'Videos', 'video', [V('video', 'Upload a video'), T('title', 'Caption')])], 'The videos here now are examples. Open one to replace it. MP4 files work best, up to 200 MB.'],
+    banners: ['Banners and promos', [L('items', 'Banners', 'banner', [I('img', 'Banner picture (3 times as wide as tall)'), T('alt', 'Description of the picture'), link, ...DATES]), L('promos', 'Promo cards', 'promo card', [T('eye', 'Small heading'), T('title', 'Title'), A('text', 'Text'), T('cta', 'Link text'), link, ...DATES])], 'Add a first and last day and it comes on and goes off by itself.'],
+    promo: ['Promo products', [T('title', 'Heading'), L('items', 'Promo products', 'promo product', [O('show', 'Show on homepage', ['yes', 'no']), I('img', 'Photo'), T('name', 'Product name'), A('text', 'Short description'), T('price', 'Weekly price ($)'), T('terms', 'Term and cash price, such as 78 weeks · cash $779.99'), T('cta', 'Button text'), link, ...DATES])], 'Set "Show on homepage" to no to hide a product without deleting it. Show the term and cash price whenever you show a weekly price.'],
+    whatsnew: ["What's new videos", [T('script', 'Heading, first line'), T('title', 'Heading, second line'), L('items', 'Videos', 'video', [V('video', 'Upload a video'), T('title', 'Caption'), ...DATES])], 'The videos here now are examples. Open one to replace it. MP4 files work best, up to 200 MB.'],
     perks: ['Want perks', [T('title', 'Heading'), T('script', 'Script line'), V('video', 'Upload a video'), T('cta', 'Button text'), link], 'The video here now is an example. MP4 files work best, up to 200 MB.'],
+    game: ['Game', [T('title', 'Heading'), A('text', 'Instructions'), O('theme', 'Pictures', ['Snowman in the trees', 'Star in the gift boxes']), T('prize', 'Offer'), T('code', 'Offer code'), A('fine', 'Fine print'), T('cta', 'Button text'), link], 'Players keep looking until they find it, and everyone gets the same offer. Have Premier approve the offer. To run it for a season, set its dates in Section order.'],
+    heroes: ['Hero discount', [T('title', 'Heading'), A('text', 'Text'), L('items', 'Offers', 'offer', [T('title', 'Who it is for'), A('text', 'Offer')]), T('note', 'Small text below'), T('cta', 'Button text'), link], 'The offers here now are examples. Replace them with offers Premier has approved.'],
+    events: ['Events and giveaways', [T('title', 'Heading'), L('items', 'Events and giveaways', 'event or giveaway', [O('type', 'Type', ['Event', 'Giveaway']), T('title', 'Title'), D('date', 'Date'), T('time', 'Time'), T('place', 'Place'), A('text', 'Details'), I('img', 'Picture (optional)'), A('rules', 'Rules (for giveaways)'), T('cta', 'Button text (optional)'), link, ...DATES])], 'An event comes off the page after its date. Have Premier approve giveaway rules first.'],
+    photos: ['Delivery photos', [T('title', 'Heading'), A('text', 'Text (optional)'), { ...L('items', 'Photos', 'photo', [O('ok', 'Customer agreed to this photo', ['no', 'yes']), I('img', 'Photo'), T('title', 'Caption')]), bulk: 'img' }], 'A photo shows on the page only after you set "Customer agreed to this photo" to yes. Leave out names, addresses and license plates.'],
+    team: ['Meet the team', [T('title', 'Heading'), A('text', 'Text'), L('items', 'People', 'person', [I('img', 'Photo'), T('name', 'Name'), T('role', 'Job'), A('text', 'About them')])]],
+    service: ['Service request box', [T('title', 'Heading'), A('text', 'Text'), T('cta', 'Button text')], 'This box links to the service form. The requests people send are under Service requests at the top of the menu.'],
     categories: ['Shop by category', [T('title', 'Heading'), T('more', 'Link text'), link, L('items', 'Categories', 'category', [I('img', 'Picture'), T('name', 'Name'), T('count', 'Item count'), link])]],
     available: ['Available today', [T('title', 'Heading'), T('more', 'Link text'), link, L('items', 'Products', 'product', product)]],
     deals: ['Under $25 and preleased', [T('title1', 'Left heading'), T('more1', 'Left link text'), T('link1', 'Left link'), L('items1', 'Left products', 'product', product), T('title2', 'Right heading'), T('more2', 'Right link text'), T('link2', 'Right link'), L('items2', 'Right products', 'product', product)]],
@@ -25,7 +32,7 @@
     footer: ['Footer', [L('cols', 'Columns', 'column', [T('title', 'Title'), L('links', 'Links', 'link', [text, link])]), T('copy', 'Copyright line')]]
   };
   const status = m => { $('#status').textContent = m; };
-  let spanish, c, original, start, rev = null, dirty = false, cur = 'layout', ready = false;
+  let previewDay = '', spanish, c, original, start, rev = null, dirty = false, cur = 'layout', ready = false;
 
   try {
     original = await (await fetch('/content/original.json')).json();
@@ -39,7 +46,7 @@
   } catch { status('Your content could not be loaded. Refresh to try again.'); $('#save').disabled = $('#export').disabled = $('#changes').disabled = true; return; }
 
   const send = m => $('#preview').contentWindow.postMessage(m, location.origin);
-  const refresh = () => ready && send({ content: c, lang: cur === 'spanish' ? 'es' : 'en', dict: { ...spanish, ...c.es } });
+  const refresh = () => ready && send({ content: c, lang: cur === 'spanish' ? 'es' : 'en', dict: { ...spanish, ...c.es }, today: previewDay });
   const touch = () => { dirty = true; status('You have unsaved changes'); refresh(); };
   addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.ready) { ready = true; refresh(); } if (PANELS[e.data.open]) { document.body.classList.remove('show'); open(e.data.open); } });
   $('#preview').src = '/'; // loaded only now, so its "ready" message is not missed
@@ -54,6 +61,10 @@
     cv.getContext('2d').drawImage(b, 0, 0, cv.width, cv.height);
     const type = file.type === 'image/png' || file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
     return new Promise(r => cv.toBlob(r, type, 0.88));
+  }
+  async function sendImage(file) {
+    const b = await shrink(file), r = await fetch('/api/image', { method: 'POST', headers: { 'content-type': b.type }, body: b }); if (!r.ok) throw 0;
+    return (await r.json()).url;
   }
   const PART = 3 * 1024 * 1024; // videos go up in pieces because Netlify limits the size of each upload
   async function sendVideo(file) {
@@ -82,18 +93,17 @@
       const img = el('img', { src: o[f.k] || '', alt: '' }), url = el('input', { value: o[f.k] || '', oninput: () => { o[f.k] = url.value.trim(); img.src = o[f.k]; touch(); } });
       const up = el('input', { type: 'file', accept: 'image/*', onchange: async () => {
         if (!up.files[0]) return; status('Uploading picture...');
-        try { const b = await shrink(up.files[0]); const r = await fetch('/api/image', { method: 'POST', headers: { 'content-type': b.type }, body: b }); if (!r.ok) throw 0;
-          o[f.k] = (await r.json()).url; url.value = img.src = o[f.k]; touch(); }
+        try { o[f.k] = await sendImage(up.files[0]); url.value = img.src = o[f.k]; touch(); }
         catch { status('That picture did not upload. Try a JPG or PNG.'); } up.value = ''; } });
       return el('div', {}, el('div', { className: 'pic' }, img, el('label', { textContent: f.l }, up)), el('label', { textContent: 'Or picture link' }, url));
     }
     let i;
     if (f.t === 'pick') { i = el('select'); const opts = f.o.includes(o[f.k] ?? '') ? f.o : [...f.o, o[f.k]]; opts.forEach(v => i.append(new Option(v || 'None', v))); }
-    else i = el(f.t === 'area' ? 'textarea' : 'input', f.t === 'area' ? { rows: 4 } : {});
+    else i = el(f.t === 'area' ? 'textarea' : 'input', f.t === 'area' ? { rows: 4 } : f.t === 'date' ? { type: 'date' } : {});
     i.value = o[f.k] ?? ''; i.oninput = () => { o[f.k] = i.value; touch(); };
     return el('label', { textContent: f.l }, i);
   }
-  const nameOf = x => (x.name || x.title || x.q || x.text || x.alt || '(empty)') + (x.show === 'no' ? ' (hidden)' : '');
+  const nameOf = x => (x.name || x.title || x.q || x.text || x.alt || '(empty)') + (x.show === 'no' ? ' (hidden)' : x.ok === 'no' ? ' (needs permission)' : x.start && x.start > siteToday() ? ` (starts ${x.start})` : (x.end || x.date) && (x.end || x.date) < siteToday() ? ' (ended)' : '');
   function listField(o, f) {
     const box = el('div');
     const draw = openId => {
@@ -107,6 +117,11 @@
           btn('Delete', () => { if (confirm('Delete "' + nameOf(x) + '"?')) { l.splice(i, 1); touch(); draw(); } }, 'danger')));
         box.append(el('details', { className: 'item', open: x._id === openId }, s, b));
       });
+      if (f.bulk) { const up = el('input', { type: 'file', accept: 'image/*', multiple: true, onchange: async () => {
+        const files = [...up.files]; let bad = 0; up.disabled = true;
+        for (const [i, x] of files.entries()) { status(`Uploading ${i + 1} of ${files.length}`); try { const n = fresh({}); f.f.forEach(g => n[g.k] = g.t === 'pick' ? g.o[0] : ''); n[f.bulk] = await sendImage(x); l.push(n); } catch { bad++; } }
+        touch(); draw(); status(bad ? `${bad} of ${files.length} did not upload. Try JPG or PNG.` : 'Photos uploaded. Click Save to keep them.'); } });
+        box.append(el('label', { textContent: 'Upload several at once' }, up)); }
       box.append(btn('Add ' + f.one, () => { const n = fresh({}); f.f.forEach(g => n[g.k] = g.t === 'list' ? [] : g.t === 'pick' ? g.o[0] : ''); l.push(n); touch(); draw(n._id); }));
     };
     draw(); return box;
@@ -123,33 +138,42 @@
     if (need.length) f.append(el('h3', { textContent: `Needs Spanish (${need.length})` }), ...need.map(row));
     else f.append(el('p', { textContent: 'Everything has Spanish wording.' }));
     f.append(el('h3', { textContent: 'All wording' }));
-    all.forEach((g, id) => { const l = [...g].filter(k => !need.includes(k)); if (l.length) f.append(el('details', { className: 'item' }, el('summary', { textContent: id === 'application' ? 'Application form' : PANELS[id][0] }), el('div', { className: 'body' }, ...l.map(row)))); });
+    all.forEach((g, id) => { const l = [...g].filter(k => !need.includes(k)); if (l.length) f.append(el('details', { className: 'item' }, el('summary', { textContent: id === 'application' ? 'Application form' : id === 'request' ? 'Service request form' : PANELS[id][0] }), el('div', { className: 'body' }, ...l.map(row)))); });
   }
 
   // Applications tab
   const ASK = { store: 'Store', language: 'Filled out in', firstName: 'First name', lastName: 'Last name', cell: 'Cell phone', email: 'Email', sex: 'Sex', birthDate: 'Birth date', street: 'Street address', city: 'City', state: 'State', zip: 'ZIP', employer: 'Employer or income source', employerPhone: 'Employer phone', jobTitle: 'Job title', takeHomePay: 'Take home pay', employmentLength: 'Length of employment', payDay: 'Pay day', coFirstName: 'Co-renter first name', coLastName: 'Co-renter last name' };
   for (let n = 1; n < 7; n++) Object.assign(ASK, { ['ref' + n + 'Name']: `Reference ${n} name`, ['ref' + n + 'Phone']: `Reference ${n} phone`, ['ref' + n + 'Relationship']: `Reference ${n} relationship` });
   Object.assign(ASK, { renterOver18: 'Renter agreed, over 18', coRenterOver18: 'Co-renter agreed, over 18' });
-  let apps = [], appsNote = 'Loading...';
+  const INBOX = {
+    apps: { title: 'Applications', one: 'application', url: '/api/applications', ask: ASK, file: 'applications.csv', who: d => `${d.firstName} ${d.lastName}`, sub: d => d.cell, list: [], note: 'Loading...' },
+    svc: { title: 'Service requests', one: 'service request', url: '/api/service', file: 'service-requests.csv', who: d => `${d.name}: ${d.item}`, sub: d => d.phone, list: [], note: 'Loading...', statuses: ['New', 'Scheduled', 'Done'],
+      ask: { name: 'Name', phone: 'Phone', email: 'Email', street: 'Street address', city: 'City', zip: 'ZIP', item: 'Item', problem: 'Type of problem', details: 'What is happening', bestTime: 'Best time to call', language: 'Filled out in' } }
+  };
   const when = a => new Date(a.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-  async function loadApps() {
-    try { const r = await fetch('/api/applications'); if (r.status === 403) { apps = []; appsNote = 'Only the admin login can see applications.'; } else if (!r.ok) throw 0; else { apps = await r.json(); appsNote = 'No applications yet.'; } }
-    catch { appsNote = 'Applications could not be loaded. Click Refresh to try again.'; }
+  async function loadBox(b) {
+    try { const r = await fetch(b.url); if (r.status === 403) { b.list = []; b.note = `Only the admin login can see ${b.title.toLowerCase()}.`; } else if (!r.ok) throw 0; else { b.list = await r.json(); b.note = `No ${b.title.toLowerCase()} yet.`; } }
+    catch { b.note = `${b.title} could not be loaded. Click Refresh to try again.`; }
     nav();
   }
-  const change = async (a, method) => { const r = await fetch('/api/applications/' + a.id, { method }); if (!r.ok) throw 0; };
-  function showApps() {
-    const f = $('#form'); f.className = 'app-list';
-    f.replaceChildren(el('h2', { textContent: 'Applications' }), el('p', { className: 'help', textContent: 'These hold personal information. Only the admin login can see them. Delete the ones you no longer need.' }),
-      el('div', { className: 'btns' }, btn('Refresh', async () => { await loadApps(); showApps(); }), btn('Download spreadsheet', () => {
+  const loadAll = () => Object.values(INBOX).forEach(loadBox);
+  const change = async (b, a, method, body) => { const r = await fetch(`${b.url}/${a.id}`, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }); if (!r.ok) throw 0; };
+  function showBox(b) {
+    const f = $('#form'), Ask = Object.entries(b.ask); f.className = 'app-list';
+    f.replaceChildren(el('h2', { textContent: b.title }), el('p', { className: 'help', textContent: 'These hold personal information. Only the admin login can see them. Delete the ones you no longer need.' }),
+      el('div', { className: 'btns' }, btn('Refresh', async () => { await loadBox(b); showBox(b); }), btn('Download spreadsheet', () => {
         const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-        dl('applications.csv', '\ufeff' + [['Received', ...Object.values(ASK)], ...apps.map(a => [when(a), ...Object.keys(ASK).map(k => a.data[k])])].map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv'); })), el('br'));
-    if (!apps.length) f.append(el('p', { textContent: appsNote }));
-    apps.forEach(a => {
-      const tag = el('span', { className: 'new', textContent: 'New' }), s = el('summary', {}, ...(a.read ? [] : [tag]), `${a.data.firstName} ${a.data.lastName}`, el('small', { textContent: `${when(a)} · ${a.data.cell}` }));
-      const list = el('dl'); Object.entries(ASK).forEach(([k, l]) => { if (a.data[k]) list.append(el('dt', { textContent: l }), el('dd', { textContent: a.data[k] })); });
-      f.append(el('details', { className: 'item', ontoggle: async e => { if (e.target.open && !a.read) { try { await change(a, 'PATCH'); a.read = true; tag.remove(); nav(); } catch { status('Could not mark that application as read.'); } } } }, s,
-        el('div', { className: 'body' }, list, el('div', { className: 'btns' }, btn('Delete', async () => { if (!confirm(`Permanently delete the application from ${a.data.firstName} ${a.data.lastName}?`)) return; try { await change(a, 'DELETE'); apps = apps.filter(x => x !== a); appsNote = 'No applications yet.'; nav(); showApps(); } catch { status('That application was not deleted. Try again.'); } }, 'danger')))));
+        dl(b.file, '\ufeff' + [['Received', ...(b.statuses ? ['Status'] : []), ...Object.values(b.ask)], ...b.list.map(a => [when(a), ...(b.statuses ? [a.status] : []), ...Object.keys(b.ask).map(k => a.data[k])])].map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv'); })), el('br'));
+    if (!b.list.length) f.append(el('p', { textContent: b.note }));
+    b.list.forEach(a => {
+      const tag = el('span', { className: 'new', textContent: 'New' }), sub = () => [when(a), b.sub(a.data), b.statuses && a.status !== 'New' && a.status].filter(Boolean).join(' · '), small = el('small', { textContent: sub() }), s = el('summary', {}, ...(a.read ? [] : [tag]), b.who(a.data), small);
+      const list = el('dl'); Ask.forEach(([k, l]) => { if (a.data[k]) list.append(el('dt', { textContent: l }), el('dd', { textContent: a.data[k] })); });
+      const pics = el('div', { className: 'shots' }), body = el('div', { className: 'body' });
+      if (b.statuses) { const p = el('select', {}, ...b.statuses.map(x => new Option(x, x, false, x === a.status))); p.onchange = async () => { try { await change(b, a, 'PATCH', { status: p.value }); a.status = p.value; small.textContent = sub(); status('Status saved'); } catch { p.value = a.status; status('The status was not saved. Try again.'); } }; body.append(el('label', { textContent: 'Status' }, p)); }
+      body.append(list, pics, el('div', { className: 'btns' }, btn('Delete', async () => { if (!confirm(`Permanently delete the ${b.one} from ${b.who(a.data)}?`)) return; try { await change(b, a, 'DELETE'); b.list = b.list.filter(x => x !== a); b.note = `No ${b.title.toLowerCase()} yet.`; nav(); showBox(b); } catch { status(`That ${b.one} was not deleted. Try again.`); } }, 'danger')));
+      f.append(el('details', { className: 'item', ontoggle: async e => { if (!e.target.open) return;
+        if (!pics.children.length) for (let n = 0; n < (a.photos || 0); n++) pics.append(el('a', { href: `${b.url}/${a.id}/${n}`, target: '_blank', rel: 'noopener' }, el('img', { src: `${b.url}/${a.id}/${n}`, alt: `Photo ${n + 1}` })));
+        if (!a.read) { try { await change(b, a, 'PATCH'); a.read = true; tag.remove(); nav(); } catch { status('Could not mark that as read.'); } } } }, s, body));
     });
   }
 
@@ -157,13 +181,14 @@
     const was = cur; cur = id; const f = $('#form'); f.replaceChildren(); f.scrollTop = 0; f.className = ''; nav();
     if ((was === 'spanish') !== (id === 'spanish')) refresh();
     if (id === 'spanish') { showSpanish(); return; }
-    if (id === 'apps') { showApps(); loadApps().then(() => cur === 'apps' && !$('#form details[open]') && showApps()); return; }
+    if (INBOX[id]) { const b = INBOX[id]; showBox(b); loadBox(b).then(() => cur === id && !$('#form details[open]') && showBox(b)); return; }
     if (id === 'layout') {
-      f.append(el('h2', { textContent: 'Section order' }), el('p', { className: 'help', textContent: 'Move sections up or down. Uncheck one to take it off the page.' }));
+      f.append(el('h2', { textContent: 'Section order' }), el('p', { className: 'help', textContent: 'Move sections up or down. Uncheck one to take it off the page. Use Dates to make one come on and go off by itself.' }));
+      const pd = el('input', { type: 'date', value: previewDay, oninput: () => { previewDay = pd.value; refresh(); } }); f.append(el('label', { textContent: 'See the preview as of this day' }, pd));
       c.order.forEach((s, i) => { const k = el('input', { type: 'checkbox', checked: s.on, onchange: () => { s.on = k.checked; touch(); nav(); } });
         const n = PANELS[s.id][0]; const up = btn('↑', () => move(c.order, i, -1, () => open('layout'))), dn = btn('↓', () => move(c.order, i, 1, () => open('layout')));
         up.ariaLabel = 'Move ' + n + ' up'; dn.ariaLabel = 'Move ' + n + ' down'; up.disabled = !i; dn.disabled = i === c.order.length - 1;
-        f.append(el('div', { className: 'sect' }, el('label', {}, k, n), up, dn)); });
+        f.append(el('div', { className: 'sect' }, el('label', {}, k, n), up, dn, el('details', { className: 'when', open: !!(s.start || s.end) }, el('summary', { textContent: 'Dates' }), ...DATES.map(g => field(s, g))))); });
       f.append(el('h3', { textContent: 'Start over' }), btn('Put everything back to the start', () => { if (confirm('Replace all of your edits with the starting page? Nothing is final until you click Save.')) { c = copy(start); touch(); open('layout'); } }, 'danger'));
     } else if (id === 'notes') {
       f.append(el('h2', { textContent: 'Notes for developers' }), el('p', { className: 'help', textContent: 'These go in the change list. They do not show on the page.' }), field(c, A('notes', 'Notes')));
@@ -177,8 +202,8 @@
   }
   function nav() {
     const off = id => c.order.some(s => s.id === id && !s.on);
-    const need = missing().length, fresh = apps.filter(a => !a.read).length;
-    $('#nav').replaceChildren(btn('Applications' + (fresh ? ` (${fresh} new)` : ''), () => open('apps'), 'apps' + (cur === 'apps' ? ' on' : '')), ...[['layout', 'Section order'], ['menu'], ...c.order.map(s => [s.id]), ['footer'], ['spanish', 'Spanish' + (need ? ` (${need} missing)` : '')], ['notes', 'Notes for developers']].map(([id, t]) => btn(t || PANELS[id][0], () => open(id), (id === cur ? 'on' : '') + (off(id) ? ' off' : ''))));
+    const need = missing().length, inboxes = Object.entries(INBOX).map(([id, b]) => { const n = b.list.filter(a => !a.read).length; return btn(b.title + (n ? ` (${n} new)` : ''), () => open(id), 'apps' + (cur === id ? ' on' : '')); });
+    $('#nav').replaceChildren(...inboxes, ...[['layout', 'Section order'], ['menu'], ...c.order.map(s => [s.id]), ['footer'], ['spanish', 'Spanish' + (need ? ` (${need} missing)` : '')], ['notes', 'Notes for developers']].map(([id, t]) => btn(t || PANELS[id][0], () => open(id), (id === cur ? 'on' : '') + (off(id) ? ' off' : ''))));
   }
 
   // Change list: compares the current content with the original page
@@ -195,11 +220,15 @@
     });
     return out;
   }
+  const said = (g, v) => /^\/api\/(image|video)/.test(v) ? 'file included in the export' : /^\/(videos|photos)\//.test(v) ? 'example, to be replaced' : v;
+  const told = (x, fs) => fs.map(g => g.t === 'list' ? `\n   ${g.l}` + (x[g.k] || []).filter(y => y.show !== 'no' && y.ok !== 'no').map(y => `\n    - ${nameOf(y)}` + g.f.filter(h => y[h.k] && y[h.k] !== nameOf(y)).map(h => `\n         ${h.l}: ${said(h, y[h.k])}`).join('')).join('') : x[g.k] ? `\n   ${g.l}: ${said(g, x[g.k])}` : '').join('');
   function changeText() {
     const out = ['New page: Online Application Form\n   Same questions as https://www.texascitypremier.com/application. Connect its Submit button to your own system.'];
+    out.push('New page: Service Request form\n   Opens from the service box. Up to 3 photos. Connect its Send button to your own system.', 'New: Compare checkbox on product cards\n   Shoppers pick up to 3 products and see condition, weekly price, number of payments, total of payments and cash price side by side.');
     const need = missing(); out.push('New: Spanish version of the page and the application form\n   Visitors choose English or Español in the top bar. Both languages are in the export.' + (need.length ? `\n   Still in English: ${need.join(' / ')}` : ''));
-    Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id).on) out.push(`New section: ${t}` + fs.map(g => g.t === 'list' ? (c[id][g.k] || []).filter(x => x.show !== 'no').map(x => x.video === undefined ? `\n   Product: ${x.name}, $${x.price} a week${x.terms ? ', ' + x.terms : ''}\n      ${x.text}\n      ${x.link}` : `\n   Video: ${x.title} (${/^\/api/.test(x.video) ? 'file included in the export' : /^\/videos/.test(x.video) ? 'example, to be replaced' : x.video})`).join('') : `\n   ${g.l}: ${g.t === 'video' ? (/^\/api/.test(c[id][g.k]) ? 'file included in the export' : /^\/videos/.test(c[id][g.k]) ? 'example, to be replaced' : c[id][g.k]) : c[id][g.k]}`).join('')); return; } diff(original[id], c[id], fs, t, out); });
+    Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id).on) out.push(`New section: ${t}` + told(c[id], fs)); return; } diff(original[id], c[id], fs, t, out); });
     original.order.forEach(o => { if (o.on && !c.order.find(s => s.id === o.id).on) out.push(`${PANELS[o.id][0]}\n   Take this section off the page`); });
+    c.order.filter(o => o.on && (o.start || o.end)).forEach(o => out.push(`${PANELS[o.id][0]}\n   Show only${o.start ? ' from ' + o.start : ''}${o.end ? ' through ' + o.end : ''}`));
     if (start.order.map(o => o.id).join() !== c.order.map(o => o.id).join()) out.push('New section order\n   ' + c.order.filter(o => o.on).map((o, i) => `${i + 1}. ${PANELS[o.id][0]}`).join('\n   '));
     return 'Requested changes: https://www.premierrents.com/locations/texas-city-tx\n\n' + (out.length ? out.map((x, i) => `${i + 1}. ${x}`).join('\n\n') : 'No changes yet.') + (c.notes?.trim() ? '\n\nNOTES\n' + c.notes.trim() : '') + '\n';
   }
@@ -230,21 +259,23 @@
     try {
       const get = async p => { const r = await fetch(p); if (!r.ok) throw 0; return r; };
       const css = await (await get('/assets/site.css')).text(), js = await (await get('/assets/carousel.js')).text();
-      const both = (l, app) => { setLanguage(l, { ...spanish, ...c.es }); const h = renderPage(c, app && renderApplication(false)); setLanguage('en'); return h; };
-      const CUT = '<!--NEXT FILE-->'; // the four pages are prepared together so they share pictures and videos
-      let html = [both('en'), both('en', true), both('es'), both('es', true)].join(CUT);
-      for (const p of new Set(html.match(/\/api\/image\/[\w-]+/g) || [])) { // put uploaded pictures inside the file
+      const KINDS = [['page', 'store page', () => ''], ['application', 'application', () => renderApplication(false)], ['service', 'service request', () => renderService(false)]], LANGS = ['en', 'es'];
+      const sheets = LANGS.flatMap(l => KINDS.map(([k, t, f]) => ({ l, k, t, f, name: `texas-city-${k}${l === 'es' ? '-spanish' : ''}.html` }))), named = (k, l) => sheets.find(x => x.k === k && x.l === l).name;
+      const both = x => { setLanguage(x.l, { ...spanish, ...c.es }); const h = renderPage(c, x.f()); setLanguage('en'); return h; };
+      const CUT = '<!--NEXT FILE-->'; // all pages are prepared together so they share pictures and videos
+      let html = sheets.map(both).join(CUT);
+      for (const p of new Set(html.match(/\/api\/image\/[\w-]+|\/photos\/[\w.-]+/g) || [])) { // put uploaded pictures inside the file
         const b = await (await get(p)).blob(); const d = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); html = html.replaceAll(p, d); }
       const vids = [...new Set(html.match(/src="\/(?:api\/video|videos)\/[\w.-]+/g) || [])].map(x => x.slice(5)), files = [];
       for (const [i, p] of vids.entries()) { status(`Collecting videos: ${i + 1} of ${vids.length}`);
         const b = await wholeVideo(p), n = `texas-city-video-${i + 1}.${/webm/.test(b.type) ? 'webm' : /quicktime/.test(b.type) ? 'mov' : 'mp4'}`; html = html.replaceAll(p, n); files.push([n, b]); }
-      const pages = html.split(CUT), names = ['texas-city-page.html', 'texas-city-application.html', 'texas-city-page-spanish.html', 'texas-city-application-spanish.html'];
+      const pages = html.split(CUT);
       const wrap = (html, t, l) => `<!DOCTYPE html>\n<html lang="${l}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>DRAFT: Texas City, TX ${t}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Kaushan+Script&display=swap">\n<style>\n${css}</style>\n</head>\n<body>\n${html}\n<script>\n${js}<\/script>\n</body>\n</html>\n`;
-      const links = (h, i) => h.replaceAll('href="/application/"', `href="${names[i > 1 ? 3 : 1]}"`).replaceAll('href="?lang=es"', `href="${names[i % 2 ? 3 : 2]}"`).replaceAll('href="?lang=en"', `href="${names[i % 2 ? 1 : 0]}"`);
-      files.unshift(...pages.map((h, i) => [names[i], wrap(links(h, i), i % 2 ? 'application' : 'store page', i > 1 ? 'es' : 'en')]), ['texas-city-change-list.txt', changeText()]);
+      const links = (h, x) => h.replaceAll('href="/application/"', `href="${named('application', x.l)}"`).replaceAll('href="/service/"', `href="${named('service', x.l)}"`).replaceAll('href="?lang=es"', `href="${named(x.k, 'es')}"`).replaceAll('href="?lang=en"', `href="${named(x.k, 'en')}"`);
+      files.unshift(...pages.map((h, i) => [sheets[i].name, wrap(links(h, sheets[i]), sheets[i].t, sheets[i].l)]), ['texas-city-change-list.txt', changeText()]);
       for (const [n, d] of files) { dl(n, d, 'application/octet-stream'); await new Promise(r => setTimeout(r, 500)); }
       status(files.length + ' files downloaded. Keep them together in one folder.');
     } catch { status('The export did not finish. Try again.'); }
   };
-  status(rev ? '' : 'Showing the original page'); open('layout'); loadApps(); setInterval(loadApps, 120000);
+  status(rev ? '' : 'Showing the original page'); open('layout'); loadAll(); setInterval(loadAll, 120000);
 })();
