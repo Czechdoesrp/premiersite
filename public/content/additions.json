@@ -67,6 +67,10 @@
   [
    "service",
    "delivery"
+  ],
+  [
+   "deal",
+   "banners"
   ]
  ],
  "promo": {
@@ -215,5 +219,36 @@
   "title": "Need service on something you rent?",
   "text": "Tell us what is wrong and add a photo. We will call you.",
   "cta": "Request service"
+ },
+ "announce": {
+  "items": [
+   {
+    "_id": "a1",
+    "show": "yes",
+    "text": "EXAMPLE: put your announcement here",
+    "cta": "",
+    "link": "",
+    "color": "Gold",
+    "start": "",
+    "end": ""
+   }
+  ]
+ },
+ "deal": {
+  "title": "Deal of the week",
+  "name": "EXAMPLE: Sofa with ottoman",
+  "text": "Tell customers why this deal is worth a look.",
+  "img": "https://www.premierrents.com/media/320/aHR0cHM6Ly9wcmVtaWVyLWNhdGFsb2ctaW1hZ2VzLnMzLnVzLWVhc3QtMS5hbWF6b25hd3MuY29tL21hc3RlcmNhdC9jNjcxMmNmYWMyN2I2ZDNhMjc4ZTk3YTFhZTJiNzRlZjYyYjJiODIyOGQ4YmFkOWUwZDM3YzAwYjQyZGFiZmZlLmpwZw.jpg",
+  "price": "27.99",
+  "was": "",
+  "terms": "91 weeks · cash $1,273.55",
+  "mode": "Countdown and quantity",
+  "endDay": "2027-01-02",
+  "endTime": "18:00",
+  "left": "5",
+  "total": "5",
+  "after": "Hide the deal",
+  "cta": "Get this deal",
+  "link": "/application/"
  }
 }

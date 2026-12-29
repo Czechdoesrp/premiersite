@@ -64,6 +64,10 @@ Have a fluent speaker read it before it goes live, and have the company approve 
 
 Open **Promo products** to add or edit the large product cards on the homepage. You can also copy in a product that is already on the page. Set **Show on homepage** to no to hide one for later.
 
+### Announcement bar and deal of the week
+
+**Announcement bar** puts one line across the top of the page, with optional dates. **Deal of the week** can show a countdown, the quantity left, or both. The countdown uses Texas City time. The quantity does not connect to your inventory, so click **One sold** and then **Save** each time one goes out.
+
 ### Scheduling
 
 Banners, promo cards, promo products, videos and events have a **first day** and **last day**. Whole sections do too, under **Section order > Dates**. They come on and go off by themselves, by Texas City time. Blank means always on. Use **See the preview as of this day** to check a future date.

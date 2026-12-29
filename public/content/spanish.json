@@ -273,5 +273,18 @@
  "The Texas City store has your service request and will call you.": "La tienda de Texas City tiene tu solicitud de servicio y te llamará.",
  "Your request was not sent. Nothing you typed was lost. Please try again, or call 409-908-9600.": "Tu solicitud no se envió. No se perdió nada de lo que escribiste. Inténtalo de nuevo o llama al 409-908-9600.",
  "One of those photos could not be read. Try a JPG or PNG, or send the request without it.": "No se pudo leer una de esas fotos. Prueba con JPG o PNG, o envía la solicitud sin ella.",
- "Please choose up to 3 photos.": "Elige hasta 3 fotos."
+ "Please choose up to 3 photos.": "Elige hasta 3 fotos.",
+ "EXAMPLE: put your announcement here": "EJEMPLO: pon aquí tu anuncio",
+ "Deal of the week": "Oferta de la semana",
+ "EXAMPLE: Sofa with ottoman": "EJEMPLO: Sofá con otomana",
+ "Tell customers why this deal is worth a look.": "Cuenta a los clientes por qué vale la pena esta oferta.",
+ "Get this deal": "Quiero esta oferta",
+ "Ends in": "Termina en",
+ "days": "días",
+ "hours": "horas",
+ "min": "min",
+ "sec": "seg",
+ "Sold out": "Agotado",
+ "This deal has ended": "Esta oferta terminó",
+ "Regular price": "Precio regular"
 }

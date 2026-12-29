@@ -13,6 +13,8 @@
     promo: ['Promo products', [T('title', 'Heading'), L('items', 'Promo products', 'promo product', [O('show', 'Show on homepage', ['yes', 'no']), I('img', 'Photo'), T('name', 'Product name'), A('text', 'Short description'), T('price', 'Weekly price ($)'), T('terms', 'Term and cash price, such as 78 weeks · cash $779.99'), T('cta', 'Button text'), link, ...DATES])], 'Set "Show on homepage" to no to hide a product without deleting it. Show the term and cash price whenever you show a weekly price.'],
     whatsnew: ["What's new videos", [T('script', 'Heading, first line'), T('title', 'Heading, second line'), L('items', 'Videos', 'video', [V('video', 'Upload a video'), T('title', 'Caption'), ...DATES])], 'The videos here now are examples. Open one to replace it. MP4 files work best, up to 200 MB.'],
     perks: ['Want perks', [T('title', 'Heading'), T('script', 'Script line'), V('video', 'Upload a video'), T('cta', 'Button text'), link], 'The video here now is an example. MP4 files work best, up to 200 MB.'],
+    announce: ['Announcement bar', [L('items', 'Announcements', 'announcement', [O('show', 'Show on page', ['yes', 'no']), T('text', 'Message'), T('cta', 'Link text (optional)'), link, O('color', 'Color', ['Gold', 'Navy', 'Red']), ...DATES])], 'One line across the very top of the page. If more than one is on for the same day, the first in the list shows.'],
+    deal: ['Deal of the week', [T('title', 'Label'), I('img', 'Photo'), T('name', 'Product name'), A('text', 'Description'), T('price', 'Weekly price ($)'), T('was', 'Regular weekly price ($, optional)'), T('terms', 'Term and cash price, such as 78 weeks · cash $779.99'), O('mode', 'Show', ['Countdown', 'Quantity left', 'Countdown and quantity', 'Neither']), D('endDay', 'Last day of the deal'), { k: 'endTime', l: 'Ends at (Texas City time)', t: 'time' }, { k: 'left', l: 'Quantity left', t: 'number' }, { k: 'total', l: 'Quantity you started with (draws the bar)', t: 'number' }, O('after', 'When time runs out or it sells out', ['Hide the deal', 'Keep it and say it ended']), T('cta', 'Button text'), link], 'Update the quantity when one goes out the door. Only enter a regular price you really charge.'],
     game: ['Game', [T('title', 'Heading'), A('text', 'Instructions'), O('theme', 'Pictures', ['Snowman in the trees', 'Star in the gift boxes']), T('prize', 'Offer'), T('code', 'Offer code'), A('fine', 'Fine print'), T('cta', 'Button text'), link], 'Players keep looking until they find it, and everyone gets the same offer. Have Premier approve the offer. To run it for a season, set its dates in Section order.'],
     heroes: ['Hero discount', [T('title', 'Heading'), A('text', 'Text'), L('items', 'Offers', 'offer', [T('title', 'Who it is for'), A('text', 'Offer')]), T('note', 'Small text below'), T('cta', 'Button text'), link], 'The offers here now are examples. Replace them with offers Premier has approved.'],
     events: ['Events and giveaways', [T('title', 'Heading'), L('items', 'Events and giveaways', 'event or giveaway', [O('type', 'Type', ['Event', 'Giveaway']), T('title', 'Title'), D('date', 'Date'), T('time', 'Time'), T('place', 'Place'), A('text', 'Details'), I('img', 'Picture (optional)'), A('rules', 'Rules (for giveaways)'), T('cta', 'Button text (optional)'), link, ...DATES])], 'An event comes off the page after its date. Have Premier approve giveaway rules first.'],
@@ -33,13 +35,14 @@
   };
   const ICONS = {
     home: 'M3 11l9-7 9 7v9h-6v-6H9v6H3z', apps: 'M4 4h16v16H4zM4 14h5l1 2h4l1-2h5', svc: 'M14 6a4 4 0 0 1 5-3l-3 3 2 2 3-3a4 4 0 0 1-5 6l-8 9-3-3 9-8a4 4 0 0 1 0-3z', layout: 'M4 5h16M4 12h16M4 19h16', menu: 'M3 5h18v5H3zM3 14h18M3 19h12', store: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6', footer: 'M3 4h18v16H3zM3 15h18',
+    announce: 'M4 10v4h4l8 5V5l-8 5zM19 9c1.500 2 1.500 4 0 6M7 14l1 6h3', deal: 'M12 6a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15zM12 10v4l3 2M9 2h6',
     banners: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5', promo: 'M3 12V4h8l10 10-8 8zM7.500 8.500h.01', game: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-5 0-6-4-3-4 2 0 3 4 3 4s1-4 3-4c3 0 2 4-3 4z', heroes: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4', perks: 'M12 3l3 6 6 1-4.500 4.500L18 21l-6-3-6 3 1.500-6.500L3 10l6-1z', events: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5', whatsnew: 'M3 5h18v14H3zM10 9l5 3-5 3z',
     categories: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', available: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', deals: 'M5 19L19 5M7.500 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM16.500 14a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', brands: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM9 14l-2 7 5-2 5 2-2-7',
     reviews: 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5', photos: 'M3 7h5l2-3h4l2 3h5v13H3zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', team: 'M9 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM2 20c0-4 3-6 7-6s7 2 7 6M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6', about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01', how: 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01', faq: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-1 .5-1 1-1 1.700M12 16.500h.01', delivery: 'M2 6h12v11H2zM14 10h4l4 4v3h-8M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', legal: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7',
     spanish: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', notes: 'M4 20l1-5L16 4l4 4L9 19z' };
   ICONS.service = ICONS.svc;
   const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[id] || ICONS.about}"/></svg>`;
-  const GROUPS = [['', ['home']], ['Inbox', ['apps', 'svc']], ['Page', ['layout', 'menu', 'store', 'footer']], ['Promotions', ['banners', 'promo', 'game', 'heroes', 'perks', 'events', 'whatsnew']], ['Products', ['categories', 'available', 'deals', 'brands']], ['People and trust', ['reviews', 'photos', 'team', 'about']], ['Information', ['how', 'faq', 'delivery', 'service', 'legal']], ['Finish', ['spanish', 'notes']]];
+  const GROUPS = [['', ['home']], ['Inbox', ['apps', 'svc']], ['Page', ['layout', 'menu', 'store', 'footer']], ['Promotions', ['announce', 'deal', 'banners', 'promo', 'game', 'heroes', 'perks', 'events', 'whatsnew']], ['Products', ['categories', 'available', 'deals', 'brands']], ['People and trust', ['reviews', 'photos', 'team', 'about']], ['Information', ['how', 'faq', 'delivery', 'service', 'legal']], ['Finish', ['spanish', 'notes']]];
   const status = m => { const s = $('#status'); s.textContent = m; s.className = /unsaved|Click Save/.test(m) ? 'warn' : /not |over 200|Someone/.test(m) ? 'bad' : /^Saved|saved$|downloaded/.test(m) ? 'ok' : ''; };
   let previewDay = '', spanish, c, original, start, rev = null, dirty = false, cur = 'home', ready = false;
 
@@ -108,7 +111,7 @@
     }
     let i;
     if (f.t === 'pick') { i = el('select'); const opts = f.o.includes(o[f.k] ?? '') ? f.o : [...f.o, o[f.k]]; opts.forEach(v => i.append(new Option(v || 'None', v))); }
-    else i = el(f.t === 'area' ? 'textarea' : 'input', f.t === 'area' ? { rows: 4 } : f.t === 'date' ? { type: 'date' } : {});
+    else i = el(f.t === 'area' ? 'textarea' : 'input', f.t === 'area' ? { rows: 4 } : f.t === 'date' || f.t === 'time' ? { type: f.t } : f.t === 'number' ? { type: 'number', min: 0, step: 1 } : {});
     i.value = o[f.k] ?? ''; i.oninput = () => { o[f.k] = i.value; touch(); };
     return el('label', { textContent: f.l }, i);
   }
@@ -160,10 +163,12 @@
       el('div', { className: 'stats' }, stat(na, na === 1 ? 'new application' : 'new applications', 'apps', na), stat(ns, ns === 1 ? 'new service request' : 'new service requests', 'svc', ns), stat(showing().length, `of ${c.order.length} sections turned on`, 'layout'), stat(need, 'phrases need Spanish', 'spanish')));
     const mail = Object.entries(INBOX).flatMap(([id, b]) => b.list.map(a => [id, b, a])).sort((x, y) => y[2].at.localeCompare(x[2].at)).slice(0, 4);
     f.append(el('h3', { textContent: 'Latest from customers' }), rows(...(mail.length ? mail.map(([id, b, a]) => row(id, b.who(a.data), `${b.one[0].toUpperCase() + b.one.slice(1)} · ${when(a)}`)) : [el('p', { textContent: INBOX.apps.note.startsWith('Only') ? 'Only the admin login can see what customers send.' : 'Nothing yet. Applications and service requests show up here.' })])));
-    const todo = showing().filter(o => SAMPLE.test(JSON.stringify(c[o.id])));
+    const todo = [...(SAMPLE.test(JSON.stringify(c.announce.items.filter(x => x.show !== 'no'))) ? [{ id: 'announce' }] : []), ...showing().filter(o => SAMPLE.test(JSON.stringify(c[o.id])))];
     f.append(el('h3', { textContent: 'Still has examples' }), rows(...(todo.length ? todo.map(o => row(o.id, PANELS[o.id][0], 'Replace the examples or turn this section off')) : [el('p', { textContent: 'All examples are replaced.' })])));
     const t = siteToday(), soon = [];
     c.order.forEach(o => { if (!o.on) return; const add = (x, n) => { if (x.start > t) soon.push([x.start, o.id, n, 'Starts ' + niceDay(x.start)]); else if (x.end >= t) soon.push([x.end, o.id, n, 'Last day ' + niceDay(x.end)]); }; add(o, PANELS[o.id][0]); Object.values(c[o.id]).forEach(l => Array.isArray(l) && l.forEach(x => x.show !== 'no' && add(x, plain(x)))); });
+    if (c.order.find(o => o.id === 'deal').on && /count/i.test(c.deal.mode) && c.deal.endDay >= t) soon.push([c.deal.endDay, 'deal', c.deal.name, 'Deal ends ' + niceDay(c.deal.endDay)]);
+    c.announce.items.forEach(x => { if (x.show === 'no') return; if (x.start > t) soon.push([x.start, 'announce', x.text, 'Starts ' + niceDay(x.start)]); else if (x.end >= t) soon.push([x.end, 'announce', x.text, 'Last day ' + niceDay(x.end)]); });
     if (soon.length) f.append(el('h3', { textContent: 'Schedule' }), rows(...soon.sort((a, b) => a[0].localeCompare(b[0])).slice(0, 8).map(([, id, n, d]) => row(id, n, d))));
   }
 
@@ -242,10 +247,14 @@
       f.append(phead('notes', 'Notes for developers', 'These go in the change list. They do not show on the page.'), field(c, A('notes', 'Notes')));
       f.querySelector('textarea').rows = 14;
     } else { const [t, fs, help] = PANELS[id]; f.append(phead(id, t, help)); f.append(...fs.map(g => field(c[id], g)));
-      if (id === 'promo') { // copy a product that is already on the page
+      if (id === 'deal') {
+        const row = el('div', { className: 'btns top' }, btn('One sold', () => { const n = parseInt(c.deal.left, 10); if (!(n > 0)) { status('The quantity is already 0'); return; } c.deal.left = String(n - 1); touch(); open('deal'); status(`${n - 1} left. Click Save to update the page.`); }, 'solid'));
+        f.querySelector('.phead').after(row);
+      }
+      if (id === 'promo' || id === 'deal') { // copy a product that is already on the page
         const from = [...c.available.items, ...c.deals.items1, ...c.deals.items2].filter((x, i, l) => l.findIndex(y => y.stock === x.stock) === i), pick = el('select', {}, new Option('Choose a product', ''), ...from.map((x, i) => new Option(`${x.name} ($${x.price})`, i)));
-        pick.onchange = () => { const x = from[pick.value]; if (!x) return; c.promo.items.push(fresh({ show: 'yes', img: x.img, name: x.name, text: x.brand, price: x.price, terms: `${x.payments} weeks · cash $${x.cash}`, cta: 'Get it now', link: x.link })); touch(); open('promo'); status('Added to promo products. Click Save to keep it.'); };
-        f.append(el('h3', { textContent: 'Promote a product from this page' }), el('label', { textContent: 'Product' }, pick));
+        pick.onchange = () => { const x = from[pick.value]; if (!x) return; if (id === 'deal') { Object.assign(c.deal, { img: x.img, name: x.name, text: x.brand, price: x.price, was: '', terms: `${x.payments} weeks · cash $${x.cash}` }); touch(); open('deal'); status('Deal updated. Click Save to keep it.'); return; } c.promo.items.push(fresh({ show: 'yes', img: x.img, name: x.name, text: x.brand, price: x.price, terms: `${x.payments} weeks · cash $${x.cash}`, cta: 'Get it now', link: x.link })); touch(); open('promo'); status('Added to promo products. Click Save to keep it.'); };
+        f.append(el('h3', { textContent: id === 'deal' ? 'Use a product from this page' : 'Promote a product from this page' }), el('label', { textContent: 'Product' }, pick));
       } if (ready) send({ goto: id }); }
   }
   function nav() {
@@ -292,7 +301,7 @@
     const out = ['New page: Online Application Form\n   Same questions as https://www.texascitypremier.com/application. Connect its Submit button to your own system.'];
     out.push('New page: Service Request form\n   Opens from the service box. Up to 3 photos. Connect its Send button to your own system.', 'New: Compare checkbox on product cards\n   Shoppers pick up to 3 products and see condition, weekly price, number of payments, total of payments and cash price side by side.');
     const need = missing(); out.push('New: Spanish version of the page and the application form\n   Visitors choose English or Español in the top bar. Both languages are in the export.' + (need.length ? `\n   Still in English: ${need.join(' / ')}` : ''));
-    Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id).on) out.push(`New section: ${t}` + told(c[id], fs)); return; } diff(original[id], c[id], fs, t, out); });
+    Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id)?.on !== false) out.push(`New section: ${t}` + told(c[id], fs)); return; } diff(original[id], c[id], fs, t, out); });
     original.order.forEach(o => { if (o.on && !c.order.find(s => s.id === o.id).on) out.push(`${PANELS[o.id][0]}\n   Take this section off the page`); });
     c.order.filter(o => o.on && (o.start || o.end)).forEach(o => out.push(`${PANELS[o.id][0]}\n   Show only${o.start ? ' from ' + o.start : ''}${o.end ? ' through ' + o.end : ''}`));
     if (start.order.map(o => o.id).join() !== c.order.map(o => o.id).join()) out.push('New section order\n   ' + c.order.filter(o => o.on).map((o, i) => `${i + 1}. ${PANELS[o.id][0]}`).join('\n   '));

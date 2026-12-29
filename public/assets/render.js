@@ -7,6 +7,7 @@
   const AUTO = [ // phrases with numbers that translate themselves
     [/^([\d,]+) items?$/, '$1 artículos'], [/^(\d+) weeks · cash \$([\d,.]+)$/, '$1 semanas · $$$2 al contado'], [/^(\d+) weeks$/, '$1 semanas'],
     [/^([\d,]+) Google reviews$/, '$1 reseñas de Google'], [/^from ([\d,]+) Google reviews$/, 'de $1 reseñas de Google'],
+    [/^Only 1 left$/, 'Solo queda 1'], [/^Only (\d+) left$/, 'Solo quedan $1'],
     [/^Open now · closes (.+)$/, 'Abierto ahora · cierra a las $1'],
     [/^Google rating as of (\w{3}) (\d+), (\d{4})$/, (m, a, b, y) => `Calificación de Google al ${b} de ${MES[a] || a} de ${y}`]];
   window.tr = s => {
@@ -27,6 +28,11 @@
   window.siteToday = () => day || realToday();
   const inDates = (x, end = x.end) => seen || ((!x.start || x.start <= siteToday()) && (!end || siteToday() <= end));
   const live = l => (l || []).filter(x => x.show !== 'no' && x.ok !== 'no' && inDates(x));
+  // Turns a Texas City date and time into an exact moment, whatever time zone the visitor is in.
+  const moment = (d, h) => { const guess = Date.parse(`${d}T${h || '23:59'}:00Z`); if (isNaN(guess)) return 0;
+    const shift = at => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(at)).map(x => [x.type, x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - at; };
+    return guess - shift(guess - shift(guess)); };
+  const siteNow = () => day ? moment(day, '12:00') : Date.now();
   const longDay = d => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }); } catch { return d; } };
   const u = s => { s = String(s ?? '').trim(); return /^(https?:|tel:|mailto:|\/|#)/i.test(s) ? e(s) : '#'; };
   const im = s => { s = String(s ?? '').trim(); return /^(https?:|\/|data:image\/)/i.test(s) ? e(s) : ''; };
@@ -82,6 +88,18 @@ ${live(s.items).length ? `<div class="hero">${each(live(s.items), (b, i) => `
   <figure>${vid(v.video, tr(v.title))}<figcaption>${t(v.title)}</figcaption></figure>`)}
 </div><button type="button" class="vbtn" data-v="1" aria-label="${t('More videos')}">›</button></div>`],
     perks: ['perks', s => `<div class="pv">${vid(s.video, tr(s.title))}</div><div class="pt"><h2>${t(s.title)} <span class="script">${t(s.script)}</span></h2>${s.cta ? `<a class="btn gold" href="${u(s.link)}">${t(s.cta)}</a>` : ''}</div>`],
+    deal: ['deal', s => {
+      const timed = /count/i.test(s.mode), counted = /quantity/i.test(s.mode), end = timed && s.endDay ? moment(s.endDay, s.endTime) : 0, left = parseInt(s.left, 10), total = parseInt(s.total, 10);
+      const over = end && siteNow() >= end, sold = counted && left <= 0, hide = /hide/i.test(s.after);
+      if (seen) ['Ends in', 'days', 'hours', 'min', 'sec', 'Sold out', 'This deal has ended', 'Regular price'].forEach(tr);
+      if (!seen && hide && (over || sold)) return '';
+      return `<div class="dpic"><img src="${im(s.img)}" alt="${t(s.name)}"></div>
+<div class="dinfo"><p class="dtag">${t(s.title)}</p><h2>${t(s.name)}</h2><p>${t(s.text)}</p>
+<p class="dprice"><b>$${e(s.price)}</b> ${t('/ week*')}${s.was ? ` <span>${t('Regular price')} <s>$${e(s.was)}</s></span>` : ''}</p>${s.terms ? `<p class="small">${t(s.terms)}</p>` : ''}
+${end && !over && !sold ? `<div class="clock" role="timer" data-end="${end}" data-hide="${hide ? 1 : ''}"><span>${t('Ends in')}</span>${['days', 'hours', 'min', 'sec'].map(k => `<div><b data-u="${k}">0</b>${t(k)}</div>`).join('')}</div>` : ''}
+${counted && left > 0 && !over ? `<div class="left"><b>${t(`Only ${left} left`)}</b>${total >= left ? `<div class="bar"><i style="width:${Math.round(left / total * 100)}%"></i></div>` : ''}</div>` : ''}
+<p class="dover"${over || sold ? '' : ' hidden'}>${t(sold ? 'Sold out' : 'This deal has ended')}</p>
+${s.cta ? `<a class="btn gold dgo" href="${u(s.link)}"${over || sold ? ' hidden' : ''}>${t(s.cta)}</a>` : ''}</div>`; }],
     heroes: ['heroes', s => `<div><h2>${t(s.title)}</h2><p>${t(s.text)}</p>${s.cta ? `<a class="btn gold" href="${u(s.link)}">${t(s.cta)}</a>` : ''}</div>
 <div class="hcard">${each(s.items, x => `<h3>${t(x.title)}</h3><p>${t(x.text)}</p>`)}<p class="tiny">${t(s.note)}</p></div>`],
     game: ['game', s => { const box = /gift/i.test(s.theme); return `<h2>${t(s.title)}</h2><p>${t(s.text)}</p>
@@ -150,7 +168,8 @@ ${draft ? `<p class="testing">${t('This form is a draft for testing. Please ente
 </form></section>`;
   window.renderPage = (c, inside) => {
     const m = c.menu, f = c.footer, P = 'https://www.premierrents.com';
-    return `<div data-section="menu">
+    const was = group; group = 'announce'; const news = live(c.announce?.items).filter(x => x.text), note = (seen ? news : news.slice(0, 1)).map(x => `<div class="announce ${/navy|red/i.test(x.color) ? x.color.toLowerCase() : 'gold'}" data-section="announce"><span>${t(x.text)}</span>${x.cta ? ` <a href="${u(x.link)}">${t(x.cta)}</a>` : ''}</div>`).join(''); group = was;
+    return `${note}<div data-section="menu">
 <nav class="utility" aria-label="${t('Utility')}"><div class="wrap">
   <a class="store" href="${P}/stores"><span class="dot"></span><span>${e(m.storeName)} · <u>${t('change store')}</u></span></a>
   <a class="pay" href="${P}/make-a-payment"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>${t('Make a payment')}</span></a>

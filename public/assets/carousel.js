@@ -3,7 +3,7 @@
   let i = 0, paused = false;
   const all = () => [...document.querySelectorAll('.slide')];
   function show(n) { const s = all(); if (!s.length) return; i = (n + s.length) % s.length; s.forEach((e, k) => e.classList.toggle('on', k === i)); document.querySelector('.ctl .count').textContent = `${i + 1} ${document.querySelector('.ctl').dataset.wOf || 'of'} ${s.length}`; }
-  window.showSlide = () => { show(i); resumeGame(); };
+  window.showSlide = () => { show(i); resumeGame(); tick(); };
   document.addEventListener('click', e => { const b = e.target.closest('.ctl button'); if (!b) return; e.preventDefault();
     if ('prev' in b.dataset) show(i - 1); else if ('next' in b.dataset) show(i + 1); else { paused = !paused; b.textContent = b.parentElement.dataset[paused ? 'wPlay' : 'wPause']; } });
   document.addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b) { const v = b.parentElement.querySelector('.vids'); v.scrollBy({ left: b.dataset.v * v.clientWidth, behavior: 'smooth' }); } });
@@ -23,6 +23,18 @@
     if (all.indexOf(b) !== spot) { b.classList.add('empty'); g.querySelector('.gmsg').textContent = g.querySelector('.spots').dataset.no; return; }
     b.classList.add('found'); all.forEach(x => { x.disabled = true; }); try { localStorage.setItem(key(g), '1'); } catch { /* storage is off */ } reveal(g, true);
   });
+
+  // Deal of the week countdown
+  function tick() {
+    document.querySelectorAll('.clock').forEach(k => {
+      const s = Math.max(0, Math.floor((k.dataset.end - Date.now()) / 1000)), v = { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, min: Math.floor(s / 60) % 60, sec: s % 60 };
+      k.querySelectorAll('[data-u]').forEach(b => { b.textContent = b.dataset.u === 'days' ? v.days : String(v[b.dataset.u]).padStart(2, '0'); });
+      if (s) return;
+      const d = k.closest('.deal'); if (k.dataset.hide) { d.replaceChildren(); return; }
+      d.querySelector('.left')?.remove(); d.querySelector('.dover').hidden = false; const go = d.querySelector('.dgo'); if (go) go.hidden = true; k.remove();
+    });
+  }
+  window.startClock = tick; setInterval(tick, 1000);
 
   // Compare up to 3 products
   const picked = new Map(), L = k => { try { return JSON.parse(document.getElementById('compare').dataset.l)[k] || k; } catch { return k; } };
@@ -49,6 +61,6 @@
   document.addEventListener('change', e => { const x = e.target.closest('.cmp input'); if (!x) return; const card = x.closest('.card'), p = JSON.parse(card.dataset.item);
     if (!x.checked) picked.delete(p.stock); else if (picked.size >= 3) { x.checked = false; tray(L('You can compare up to 3 items')); return; } else picked.set(p.stock, { ...p, img: card.querySelector('.ph img').src }); sync(); });
 
-  resumeGame();
+  resumeGame(); tick();
   setInterval(() => { if (!paused) show(i + 1); }, 6000);
 })();
