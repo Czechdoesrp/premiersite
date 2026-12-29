@@ -80,6 +80,14 @@ Banners, promo cards, promo products, videos and events have a **first day** and
 
 Requests show up under **Service requests** in the admin panel, with photos. Set each one to New, Scheduled or Done.
 
+### Page uploads
+
+Anyone with a login (admin or viewer) can open the admin panel, choose **Page uploads** and send in one or more `.html` files, up to 4 MB each. Only the admin can approve them. Approved pages appear at `/p/page-address`.
+
+- Each page should be one complete file. Styles, code and pictures need to be inside it or linked from the web.
+- Uploaded pages are sealed off, so their code cannot reach your applications or the admin panel. They also cannot save data in the visitor's browser.
+- To update a page, send in a new version with the same address. The old one stays up until you approve the new one.
+
 ### Videos
 
 Open **What's new videos** or **Want perks**, choose a file (MP4 works best, up to 200 MB) or paste a YouTube link, wait for the upload to finish, then click **Save**.

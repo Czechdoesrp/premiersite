@@ -35,6 +35,7 @@
   };
   const ICONS = {
     home: 'M3 11l9-7 9 7v9h-6v-6H9v6H3z', apps: 'M4 4h16v16H4zM4 14h5l1 2h4l1-2h5', svc: 'M14 6a4 4 0 0 1 5-3l-3 3 2 2 3-3a4 4 0 0 1-5 6l-8 9-3-3 9-8a4 4 0 0 1 0-3z', layout: 'M4 5h16M4 12h16M4 19h16', menu: 'M3 5h18v5H3zM3 14h18M3 19h12', store: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6', footer: 'M3 4h18v16H3zM3 15h18',
+    pages: 'M6 3h8l5 5v13H6zM14 3v5h5M12 18v-6M9.500 14.500L12 12l2.500 2.500',
     announce: 'M4 10v4h4l8 5V5l-8 5zM19 9c1.500 2 1.500 4 0 6M7 14l1 6h3', deal: 'M12 6a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15zM12 10v4l3 2M9 2h6',
     banners: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5', promo: 'M3 12V4h8l10 10-8 8zM7.500 8.500h.01', game: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-5 0-6-4-3-4 2 0 3 4 3 4s1-4 3-4c3 0 2 4-3 4z', heroes: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4', perks: 'M12 3l3 6 6 1-4.500 4.500L18 21l-6-3-6 3 1.500-6.500L3 10l6-1z', events: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5', whatsnew: 'M3 5h18v14H3zM10 9l5 3-5 3z',
     categories: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', available: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', deals: 'M5 19L19 5M7.500 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM16.500 14a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', brands: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM9 14l-2 7 5-2 5 2-2-7',
@@ -42,8 +43,8 @@
     spanish: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', notes: 'M4 20l1-5L16 4l4 4L9 19z' };
   ICONS.service = ICONS.svc;
   const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[id] || ICONS.about}"/></svg>`;
-  const GROUPS = [['', ['home']], ['Inbox', ['apps', 'svc']], ['Page', ['layout', 'menu', 'store', 'footer']], ['Promotions', ['announce', 'deal', 'banners', 'promo', 'game', 'heroes', 'perks', 'events', 'whatsnew']], ['Products', ['categories', 'available', 'deals', 'brands']], ['People and trust', ['reviews', 'photos', 'team', 'about']], ['Information', ['how', 'faq', 'delivery', 'service', 'legal']], ['Finish', ['spanish', 'notes']]];
-  const status = m => { const s = $('#status'); s.textContent = m; s.className = /unsaved|Click Save/.test(m) ? 'warn' : /not |over 200|Someone/.test(m) ? 'bad' : /^Saved|saved$|downloaded/.test(m) ? 'ok' : ''; };
+  const GROUPS = [['', ['home']], ['Inbox', ['apps', 'svc', 'pages']], ['Page', ['layout', 'menu', 'store', 'footer']], ['Promotions', ['announce', 'deal', 'banners', 'promo', 'game', 'heroes', 'perks', 'events', 'whatsnew']], ['Products', ['categories', 'available', 'deals', 'brands']], ['People and trust', ['reviews', 'photos', 'team', 'about']], ['Information', ['how', 'faq', 'delivery', 'service', 'legal']], ['Finish', ['spanish', 'notes']]];
+  const status = m => { const s = $('#status'); s.textContent = m; s.className = /unsaved|Click Save/.test(m) ? 'warn' : /not |over 200|Someone/.test(m) ? 'bad' : /^Saved|saved$|downloaded|will review|taken down$|Page deleted$/.test(m) ? 'ok' : ''; };
   let previewDay = '', spanish, c, original, start, rev = null, dirty = false, cur = 'home', ready = false;
 
   try {
@@ -163,6 +164,7 @@
       el('div', { className: 'stats' }, stat(na, na === 1 ? 'new application' : 'new applications', 'apps', na), stat(ns, ns === 1 ? 'new service request' : 'new service requests', 'svc', ns), stat(showing().length, `of ${c.order.length} sections turned on`, 'layout'), stat(need, 'phrases need Spanish', 'spanish')));
     const mail = Object.entries(INBOX).flatMap(([id, b]) => b.list.map(a => [id, b, a])).sort((x, y) => y[2].at.localeCompare(x[2].at)).slice(0, 4);
     f.append(el('h3', { textContent: 'Latest from customers' }), rows(...(mail.length ? mail.map(([id, b, a]) => row(id, b.who(a.data), `${b.one[0].toUpperCase() + b.one.slice(1)} · ${when(a)}`)) : [el('p', { textContent: INBOX.apps.note.startsWith('Only') ? 'Only the admin login can see what customers send.' : 'Nothing yet. Applications and service requests show up here.' })])));
+    if (waiting().length) f.append(el('h3', { textContent: 'Pages waiting for approval' }), rows(...waiting().slice(0, 5).map(p => row('pages', p.title, `From ${p.from} · ${when(p)}`))));
     const todo = [...(SAMPLE.test(JSON.stringify(c.announce.items.filter(x => x.show !== 'no'))) ? [{ id: 'announce' }] : []), ...showing().filter(o => SAMPLE.test(JSON.stringify(c[o.id])))];
     f.append(el('h3', { textContent: 'Still has examples' }), rows(...(todo.length ? todo.map(o => row(o.id, PANELS[o.id][0], 'Replace the examples or turn this section off')) : [el('p', { textContent: 'All examples are replaced.' })])));
     const t = siteToday(), soon = [];
@@ -185,6 +187,93 @@
     all.forEach((g, id) => { const l = [...g].filter(k => !need.includes(k)); if (l.length) f.append(el('details', { className: 'item' }, el('summary', { textContent: id === 'application' ? 'Application form' : id === 'request' ? 'Service request form' : PANELS[id][0] }), el('div', { className: 'body' }, ...l.map(row)))); });
   }
 
+  // Page uploads
+  const PG = { list: [], admin: false, note: 'Loading...' };
+  const waiting = () => PG.list.filter(p => p.status === 'Waiting');
+  async function loadPages() {
+    try { const r = await fetch('/api/pages'); if (!r.ok) throw 0; const d = await r.json(); PG.list = d.pages; PG.admin = d.admin; PG.note = 'No pages have been sent in yet.'; }
+    catch { PG.note = 'Page uploads could not be loaded. Click Refresh to try again.'; }
+    nav(); if (cur === 'home') showHome();
+  }
+  const slugOf = s => s.normalize('NFKD').toLowerCase().replace(/\.html?$/, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/ /g, '-').slice(0, 60).replace(/-$/, '');
+  // Points out anything the admin should look at before saying yes. DOMParser does not run the page.
+  function lookOver(html) {
+    const d = new DOMParser().parseFromString(html, 'text/html'), out = [], all = s => [...d.querySelectorAll(s)];
+    if (all('input[type=password]').length) out.push('Asks for a password.');
+    if (all('input').some(i => /card|cvv|cvc|ssn|social|routing|account.?n/i.test([i.name, i.id, i.placeholder, i.autocomplete].join(' ')))) out.push('May ask for a card, bank or Social Security number.');
+    const host = u => { try { return new URL(u).host; } catch { return ''; } }, uniq = l => [...new Set(l.filter(Boolean))];
+    const forms = uniq(all('form[action]').map(f => host(f.getAttribute('action')))); if (forms.length) out.push('Sends form answers to: ' + forms.join(', '));
+    const code = uniq(all('script[src]').map(x => host(x.getAttribute('src')))); if (code.length) out.push('Runs code from: ' + code.join(', '));
+    if (all('meta[http-equiv=refresh i]').length || /location\s*(\.href)?\s*=|location\.(replace|assign)/.test(html)) out.push('May send visitors to another page.');
+    const local = uniq(all('[src],link[href]').map(x => x.getAttribute('src') || x.getAttribute('href')).filter(u => u && !/^(https?:|data:|blob:|#|\/\/|mailto:|tel:)/i.test(u))); if (local.length) out.push('Uses files that were not uploaded, so parts may look broken: ' + local.slice(0, 5).join(', '));
+    if (/localStorage|sessionStorage|document\.cookie/.test(html)) out.push('Tries to save data in the browser, which uploaded pages cannot do here.');
+    return out;
+  }
+  const PLACES = { 'Main menu': () => c.menu.items, 'Top bar': () => c.menu.top, 'Footer, first column': () => c.footer.cols[0]?.links };
+  const unlink = path => { let n = 0; [c.menu.items, c.menu.top, ...c.footer.cols.map(k => k.links)].forEach(l => { for (let i = l.length - 1; i >= 0; i--) if (l[i].link === path) { l.splice(i, 1); n++; } }); if (n) touch(); return n; };
+  const decide = async (p, method, body) => { const r = await fetch('/api/pages/' + p.id, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }); if (!r.ok) throw 0; await loadPages(); showPages(); };
+  let sender = '';
+  function uploadBox() {
+    const box = el('div', { className: 'card' }), who = el('input', { value: sender, maxLength: 80, oninput: () => { sender = who.value; } }), pick = el('input', { type: 'file', accept: '.html,.htm,text/html', multiple: true }), rows = el('div'), note = el('textarea', { rows: 2, maxLength: 500 });
+    const send = btn('Send for approval', async () => {
+      if (!who.value.trim()) { status('Your name is not filled in'); who.focus(); return; }
+      const bad = list.find(x => !x.title.value.trim() || !slugOf(x.slug.value)); if (bad) { status('A page name or address is not filled in'); return; }
+      const names = list.map(x => slugOf(x.slug.value)); if (new Set(names).size < names.length) { status('Two pages cannot have the same address'); return; }
+      send.disabled = true; let done = 0;
+      try { for (const x of [...list]) { status(`Sending ${done + 1} of ${names.length}`); const r = await fetch('/api/pages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: x.title.value, slug: slugOf(x.slug.value), from: who.value, note: note.value, html: x.html }) }); if (!r.ok) throw 0; list.shift(); x.row.remove(); done++; }
+        await loadPages(); showPages(); status(done === 1 ? 'Page sent. The admin will review it.' : `${done} pages sent. The admin will review them.`); }
+      catch { status(`${done ? done + ' sent, but the rest were' : 'That page was'} not sent. Try again.`); send.disabled = false; }
+    }, 'solid');
+    let list = []; send.disabled = true;
+    pick.onchange = async () => {
+      list = []; rows.replaceChildren(); const skipped = [];
+      for (const f of pick.files) {
+        if (!/\.html?$/i.test(f.name) || f.size > 4e6) { skipped.push(f.name); continue; }
+        const html = await f.text(), d = new DOMParser().parseFromString(html, 'text/html'), warn = lookOver(html).filter(x => /not uploaded|cannot do here/.test(x));
+        const title = el('input', { value: (d.title || f.name.replace(/\.html?$/i, '')).trim().slice(0, 80), maxLength: 80 }), slug = el('input', { value: slugOf(f.name), maxLength: 60 }), at = el('small', { textContent: location.host + '/p/' + slug.value });
+        slug.oninput = () => { at.textContent = location.host + '/p/' + slugOf(slug.value); };
+        const row = el('div', { className: 'file' }, el('b', { textContent: f.name }), el('label', { textContent: 'Page name' }, title), el('label', { textContent: 'Page address' }, slug, at), ...warn.map(w => el('p', { className: 'flag', textContent: w }))); rows.append(row); list.push({ title, slug, html, row });
+      }
+      send.disabled = !list.length; status(skipped.length ? `Could not use ${skipped.join(', ')}. Choose .html files under 4 MB.` : '');
+    };
+    box.append(el('h3', { textContent: 'Send in a page' }), el('label', { textContent: 'Your name' }, who), el('label', { textContent: 'HTML files (choose one or more)' }, pick), rows, el('label', { textContent: 'Note for the admin (optional)' }, note), send);
+    return box;
+  }
+  function showPages() {
+    const f = $('#form'); f.className = 'app-list';
+    f.replaceChildren(phead('pages', 'Page uploads', PG.admin ? 'People send HTML pages here. Nothing goes on the site until you approve it.' : 'Send in an HTML page. It goes on the site after the admin approves it.'), uploadBox());
+    const chip = { Waiting: 'warn', Published: 'ok' };
+    [['Waiting for approval', p => p.status === 'Waiting'], ['On the site', p => p.status === 'Published'], ['Past uploads', p => !chip[p.status]]].forEach(([title, want], i) => {
+      const l = PG.list.filter(want); if (!l.length && i) return;
+      f.append(el('h3', { textContent: title }), ...(l.length ? l.map(p => item(p)) : [el('p', { className: 'empty', textContent: PG.list.length ? 'Nothing is waiting.' : PG.note })]));
+    });
+    f.append(btn('Refresh', async () => { await loadPages(); showPages(); }));
+    function item(p) {
+      const src = `/api/pages/${p.id}/html`, path = '/p/' + p.slug, body = el('div', { className: 'body' });
+      const act = (label, go, cls) => btn(label, async e => { e.target.disabled = true; try { await go(); } catch { status('That did not go through. Try again.'); e.target.disabled = false; } }, cls);
+      const fill = async () => {
+        const fr = el('iframe', { className: 'peek', title: 'Preview of ' + p.title }); fr.setAttribute('sandbox', 'allow-scripts'); fr.src = src;
+        const facts = el('dl'); [['From', p.from], ['Address', location.host + path], ['Note', p.note], ['Reason', p.reason], ['Size', Math.max(1, Math.round(p.size / 1024)) + ' KB']].forEach(([k, v]) => v && facts.append(el('dt', { textContent: k }), el('dd', { textContent: v })));
+        body.append(fr, el('div', { className: 'btns top' }, el('a', { className: 'button', href: p.status === 'Published' ? path : src, target: '_blank', rel: 'noopener', textContent: p.status === 'Published' ? 'Open page' : 'Open full preview' })), facts);
+        if (!PG.admin) return;
+        const checks = el('div'); body.append(checks);
+        fetch(src).then(r => r.text()).then(h => { const w = lookOver(h); checks.append(...(w.length ? [el('b', { textContent: 'Check before you approve' }), ...w.map(x => el('p', { className: 'flag', textContent: x }))] : [])); }).catch(() => checks.append(el('p', { className: 'flag', textContent: 'The page could not be checked.' })));
+        if (p.status !== 'Published') {
+          const old = PG.list.find(x => x.slug === p.slug && x.status === 'Published'), where = el('select', {}, ...Object.keys(PLACES).map(x => new Option(x)), new Option('No link, just the address')), text = el('input', { value: p.title });
+          if (old) { where.value = 'No link, just the address'; body.append(el('p', { className: 'flag', textContent: `Approving this replaces "${old.title}", which is at the same address now.` })); }
+          const why = el('input', { maxLength: 500 });
+          body.append(el('label', { textContent: 'Add a link to it in' }, where), el('label', { textContent: 'Link text' }, text), el('div', { className: 'btns' }, act('Approve and publish', async () => {
+            await decide(p, 'PATCH', { action: 'publish' }); const l = PLACES[where.value]?.();
+            if (l && !l.some(x => x.link === path)) { l.push(fresh({ text: text.value.trim() || p.title, link: path, ...(where.value === 'Main menu' && { count: '', gold: '' }) })); touch(); status('Page is live. Click Save to add its link.'); } else status('Page is live and saved');
+          }, 'solid')));
+          if (p.status === 'Waiting') body.append(el('label', { className: 'gap', textContent: 'Reason, if you turn it down (optional)' }, why), el('div', { className: 'btns' }, act('Turn down', async () => { await decide(p, 'PATCH', { action: 'reject', reason: why.value }); status('Page turned down. It is not on the site.'); })));
+        } else body.append(el('div', { className: 'btns' }, act('Take off the site', async () => { await decide(p, 'PATCH', { action: 'unpublish' }); status(unlink(path) ? 'Page taken down. Click Save to remove its link.' : 'Page taken down'); })));
+        body.append(el('div', { className: 'btns gap' }, btn('Delete', async () => { if (!confirm(`Permanently delete "${p.title}"?`)) return; try { await decide(p, 'DELETE'); status(p.status === 'Published' && unlink(path) ? 'Page deleted. Click Save to remove its link.' : 'Page deleted'); } catch { status('That page was not deleted. Try again.'); } }, 'danger')));
+      };
+      return el('details', { className: 'item', ontoggle: e => { if (e.target.open && !body.children.length) fill(); } }, el('summary', {}, el('span', { className: 'n' }, p.title, el('small', { textContent: `${p.from} · ${when(p)}` })), el('span', { className: 'chip ' + (chip[p.status] || 'gray'), textContent: p.status })), body);
+    }
+  }
+
   // Applications tab
   const ASK = { store: 'Store', language: 'Filled out in', firstName: 'First name', lastName: 'Last name', cell: 'Cell phone', email: 'Email', sex: 'Sex', birthDate: 'Birth date', street: 'Street address', city: 'City', state: 'State', zip: 'ZIP', employer: 'Employer or income source', employerPhone: 'Employer phone', jobTitle: 'Job title', takeHomePay: 'Take home pay', employmentLength: 'Length of employment', payDay: 'Pay day', coFirstName: 'Co-renter first name', coLastName: 'Co-renter last name' };
   for (let n = 1; n < 7; n++) Object.assign(ASK, { ['ref' + n + 'Name']: `Reference ${n} name`, ['ref' + n + 'Phone']: `Reference ${n} phone`, ['ref' + n + 'Relationship']: `Reference ${n} relationship` });
@@ -200,7 +289,7 @@
     catch { b.note = `${b.title} could not be loaded. Click Refresh to try again.`; }
     nav(); if (cur === 'home') showHome();
   }
-  const loadAll = () => Object.values(INBOX).forEach(loadBox);
+  const loadAll = () => { Object.values(INBOX).forEach(loadBox); loadPages(); };
   const change = async (b, a, method, body) => { const r = await fetch(`${b.url}/${a.id}`, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }); if (!r.ok) throw 0; };
   async function savePdf(b, items, name, button) {
     button.disabled = true; status('Making the PDF...');
@@ -234,6 +323,7 @@
     document.body.classList.remove('menu'); $('#menu').ariaExpanded = 'false';
     if (id === 'home') { showHome(); return; }
     if (id === 'spanish') { showSpanish(); return; }
+    if (id === 'pages') { showPages(); loadPages().then(() => cur === 'pages' && !$('#form details[open]') && !$('#form .file') && showPages()); return; }
     if (INBOX[id]) { const b = INBOX[id]; showBox(b); loadBox(b).then(() => cur === id && !$('#form details[open]') && showBox(b)); return; }
     if (id === 'layout') {
       f.append(phead('layout', 'Section order', 'Move sections up or down. Switch one off to take it off the page. Use Dates to make one come on and go off by itself.'));
@@ -258,12 +348,12 @@
       } if (ready) send({ goto: id }); }
   }
   function nav() {
-    const names = { home: 'Overview', layout: 'Section order', spanish: 'Spanish', notes: 'Notes for developers' }, need = missing().length, box = $('#nav'), at = box.scrollTop;
+    const names = { home: 'Overview', layout: 'Section order', spanish: 'Spanish', notes: 'Notes for developers', pages: 'Page uploads' }, need = missing().length, box = $('#nav'), at = box.scrollTop;
     box.replaceChildren(...GROUPS.flatMap(([g, ids]) => [...(g ? [el('h2', { textContent: g })] : []), ...ids.map(id => {
       const b = INBOX[id], n = b ? b.list.filter(a => !a.read).length : 0, off = c.order.some(s => s.id === id && !s.on);
       const x = el('button', { type: 'button', onclick: () => open(id), className: (b ? 'apps' : '') + (id === cur ? ' on' : '') + (off ? ' off' : '') }); if (id === cur) x.setAttribute('aria-current', 'page');
       x.innerHTML = icon(id); x.append(el('span', { className: 'n', textContent: b ? b.title : names[id] || PANELS[id][0] }));
-      const tag = n ? n + ' new' : off ? 'Off' : id === 'spanish' && need ? need + ' missing' : ''; if (tag) x.append(el('small', { textContent: tag, className: n || need && id === 'spanish' ? 'hot' : '' }));
+      const w = id === 'pages' ? waiting().length : 0, tag = w ? w + ' waiting' : n ? n + ' new' : off ? 'Off' : id === 'spanish' && need ? need + ' missing' : ''; if (tag) x.append(el('small', { textContent: tag, className: n || w || need && id === 'spanish' ? 'hot' : '' }));
       return x; })]));
     box.scrollTop = at;
   }
@@ -300,6 +390,7 @@
   function changeText() {
     const out = ['New page: Online Application Form\n   Same questions as https://www.texascitypremier.com/application. Connect its Submit button to your own system.'];
     out.push('New page: Service Request form\n   Opens from the service box. Up to 3 photos. Connect its Send button to your own system.', 'New: Compare checkbox on product cards\n   Shoppers pick up to 3 products and see condition, weekly price, number of payments, total of payments and cash price side by side.');
+    PG.list.filter(p => p.status === 'Published').forEach(p => out.push(`New page: ${p.title}\n   File in the export: ${p.slug}.html`));
     const need = missing(); out.push('New: Spanish version of the page and the application form\n   Visitors choose English or Español in the top bar. Both languages are in the export.' + (need.length ? `\n   Still in English: ${need.join(' / ')}` : ''));
     Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id)?.on !== false) out.push(`New section: ${t}` + told(c[id], fs)); return; } diff(original[id], c[id], fs, t, out); });
     original.order.forEach(o => { if (o.on && !c.order.find(s => s.id === o.id).on) out.push(`${PANELS[o.id][0]}\n   Take this section off the page`); });
@@ -346,8 +437,10 @@
         const b = await wholeVideo(p), n = `texas-city-video-${i + 1}.${/webm/.test(b.type) ? 'webm' : /quicktime/.test(b.type) ? 'mov' : 'mp4'}`; html = html.replaceAll(p, n); files.push([n, b]); }
       const pages = html.split(CUT);
       const wrap = (html, t, l) => `<!DOCTYPE html>\n<html lang="${l}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>DRAFT: Texas City, TX ${t}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Kaushan+Script&display=swap">\n<style>\n${css}</style>\n</head>\n<body>\n${html}\n<script>\n${js}<\/script>\n</body>\n</html>\n`;
-      const links = (h, x) => h.replaceAll('href="/application/"', `href="${named('application', x.l)}"`).replaceAll('href="/service/"', `href="${named('service', x.l)}"`).replaceAll('href="?lang=es"', `href="${named(x.k, 'es')}"`).replaceAll('href="?lang=en"', `href="${named(x.k, 'en')}"`);
+      const links = (h, x) => h.replaceAll('href="/application/"', `href="${named('application', x.l)}"`).replaceAll('href="/service/"', `href="${named('service', x.l)}"`).replace(/href="\/p\/([a-z0-9-]+)"/g, 'href="$1.html"').replaceAll('href="?lang=es"', `href="${named(x.k, 'es')}"`).replaceAll('href="?lang=en"', `href="${named(x.k, 'en')}"`);
       files.unshift(...pages.map((h, i) => [sheets[i].name, wrap(links(h, sheets[i]), sheets[i].t, sheets[i].l)]), ['texas-city-change-list.txt', changeText()]);
+      await loadPages();
+      for (const p of PG.list.filter(p => p.status === 'Published')) files.push([p.slug + '.html', await (await get(`/api/pages/${p.id}/html`)).text()]);
       for (const [n, d] of files) { dl(n, d, 'application/octet-stream'); await new Promise(r => setTimeout(r, 500)); }
       status(files.length + ' files downloaded. Keep them together in one folder.');
     } catch { status('The export did not finish. Try again.'); }

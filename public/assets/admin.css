@@ -77,3 +77,8 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(720px,94vw)}dialog::ba
 @media(max-width:800px){body{grid-template-columns:1fr}#menu{display:inline-block}#side{position:fixed;inset:0 auto 0 0;width:270px;z-index:20;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}.menu #side{transform:none;visibility:visible;box-shadow:0 0 0 100vw rgba(20,41,63,.5)}header{flex-wrap:wrap;padding:10px 12px}#status{order:9;flex-basis:100%;margin:0;border-radius:8px}#status:empty{display:none}header button{padding:9px 11px;font-size:13px}#save{margin-left:auto}.viewbar span{visibility:hidden}#form{padding:18px 14px 60px}.phead{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .btns.top{margin:4px 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}#form .card h3{margin:0 0 12px}
+.file{background:var(--bg);border-radius:8px;padding:12px 14px 2px;margin-bottom:12px}.file b{display:block;margin-bottom:8px;overflow-wrap:anywhere}.file small{display:block;font-weight:400;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+.flag{background:var(--warnbg);color:var(--warn);font-size:14px;border-radius:7px;padding:8px 11px;margin:6px 0 10px!important;overflow-wrap:anywhere}
+.peek{display:block;width:100%;height:300px;border:1px solid var(--line);border-radius:8px;background:#fff;margin:6px 0 10px}.gap{margin-top:20px!important}
+a.button{display:inline-block}
