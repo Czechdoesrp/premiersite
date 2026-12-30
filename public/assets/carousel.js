@@ -9,19 +9,52 @@
   document.addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b) { const v = b.parentElement.querySelector('.vids'); v.scrollBy({ left: b.dataset.v * v.clientWidth, behavior: 'smooth' }); } });
   document.addEventListener('submit', e => e.preventDefault());
 
-  // Game: keep looking until you find it. Everyone who plays gets the same offer.
-  let spot = -1;
-  const key = g => 'found:' + g.querySelector('.spots').dataset.code;
-  function reveal(g, focus) { g.querySelector('.offer').hidden = false; g.querySelector('.gmsg').textContent = ''; if (focus) g.querySelector('.offer h3').focus(); }
-  window.resumeGame = () => { const g = document.querySelector('.game'); try { if (g && localStorage.getItem(key(g))) { g.querySelector('.spot').classList.add('found'); g.querySelectorAll('.spot').forEach(b => { b.disabled = true; }); reveal(g); } } catch { /* storage is off */ } };
-  document.addEventListener('click', e => {
-    const b = e.target.closest('.spot'), again = e.target.closest('[data-again]'), g = e.target.closest('.game'); if (!g || (!b && !again)) return;
-    const all = [...g.querySelectorAll('.spot')];
-    if (again) { try { localStorage.removeItem(key(g)); } catch { /* storage is off */ } spot = -1; all.forEach(x => { x.disabled = false; x.classList.remove('found', 'empty'); }); g.querySelector('.offer').hidden = true; all[0].focus(); return; }
-    if (spot < 0) spot = Math.floor(Math.random() * all.length);
+  // Game: the player signs in, the server picks the prize, and the game reveals it.
+  let spot = -1, won = null;
+  const keep = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem('game-prize')); if (v) localStorage.setItem('game-prize', JSON.stringify(v)); else localStorage.removeItem('game-prize'); } catch { /* storage is off */ } return null; };
+  function reveal(g, focus) {
+    if (!won) return;
+    g.querySelector('.gform').hidden = g.querySelector('.gplay').hidden = true; g.querySelector('.gframe')?.replaceChildren();
+    g.querySelector('[data-prize]').textContent = window.tr ? tr(won.prize) : won.prize; g.querySelector('[data-code]').textContent = won.code;
+    g.querySelector('.offer').hidden = false; keep(won); if (focus) g.querySelector('.offer h3').focus();
+  }
+  window.resumeGame = () => { const g = document.querySelector('.game'), old = keep(); if (g && old?.code) { won = old; reveal(g); } };
+  document.addEventListener('submit', async ev => {
+    const f = ev.target.closest('.gform'); if (!f) return; ev.preventDefault();
+    const g = f.closest('.game'), words = JSON.parse(f.dataset.l), err = f.querySelector('.gerr'), b = f.querySelector('button'), bad = k => { err.textContent = words[k] || words.fail; f.elements[k]?.focus?.(); };
+    err.textContent = '';
+    if (f.elements.name.value.trim().length < 2) return bad('name');
+    if (!/^1?[2-9]\d{9}$/.test(f.elements.phone.value.replace(/\D/g, ''))) return bad('phone');
+    b.disabled = true; b.textContent = words.wait;
+    try {
+      const r = await fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: f.elements.name.value, phone: f.elements.phone.value, language: f.dataset.lang }) }), d = await r.json();
+      if (!r.ok) bad(d.error);
+      else {
+        won = { prize: d.prize, code: d.code }; f.reset();
+        if (d.again) reveal(g, true); // this person already played, so show the prize they have
+        else {
+          const play = g.querySelector('.gplay'), own = play.dataset.own; f.hidden = true; play.hidden = false; spot = -1;
+          if (own) { const w = document.createElement('iframe'); w.title = g.querySelector('h2').textContent; w.setAttribute('sandbox', 'allow-scripts allow-modals allow-pointer-lock'); w.src = own; play.querySelector('.gframe').replaceChildren(w); }
+          else play.querySelector('.spot').focus();
+          play.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    } catch { bad('fail'); }
+    b.disabled = false; b.textContent = words.start;
+  });
+  addEventListener('message', ev => { const w = document.querySelector('.gframe iframe'); if (w && ev.source === w.contentWindow && ev.data === 'game-finished') setTimeout(() => reveal(w.closest('.game'), true), 700); });
+  document.addEventListener('click', ev => {
+    const g = ev.target.closest('.game'); if (!g) return;
+    if (ev.target.closest('[data-show]')) return reveal(g, true);
+    if (ev.target.closest('[data-again]')) {
+      won = null; spot = -1; keep(null); g.querySelectorAll('.spot').forEach(x => { x.disabled = false; x.classList.remove('found', 'empty'); }); const m = g.querySelector('.gmsg'); if (m) m.textContent = '';
+      g.querySelector('.offer').hidden = true; g.querySelector('.gform').hidden = false; g.querySelector('.gform input').focus(); return;
+    }
+    const b = ev.target.closest('.spot'); if (!b || !won) return;
+    const all = [...g.querySelectorAll('.spot')]; if (spot < 0) spot = Math.floor(Math.random() * all.length);
     b.disabled = true;
-    if (all.indexOf(b) !== spot) { b.classList.add('empty'); g.querySelector('.gmsg').textContent = g.querySelector('.spots').dataset.no; return; }
-    b.classList.add('found'); all.forEach(x => { x.disabled = true; }); try { localStorage.setItem(key(g), '1'); } catch { /* storage is off */ } reveal(g, true);
+    if (all.indexOf(b) !== spot) { b.classList.add('empty'); g.querySelector('.gmsg').textContent = JSON.parse(g.querySelector('.gform').dataset.l).no; return; }
+    b.classList.add('found'); all.forEach(x => { x.disabled = true; }); setTimeout(() => reveal(g, true), 900);
   });
 
   // Deal of the week countdown

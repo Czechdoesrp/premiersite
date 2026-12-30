@@ -8,6 +8,8 @@
       ['Co-renter', [['First name', 'coFirstName'], ['Last name', 'coLastName']]],
       ['Personal references', { table: ['Name', 'Phone', 'Relationship'], rows: d => n.map(i => [d[`ref${i}Name`], d[`ref${i}Phone`], d[`ref${i}Relationship`]]).filter(r => r.some(Boolean)) }],
       ['Release of information', [['Renter agreed and is over 18', 'renterOver18'], ['Co-renter agreed and is over 18', 'coRenterOver18']]]] },
+    'game entry': { title: 'Game entry', groups: [['Player', [['Name', 'name'], ['Phone', 'phone'], ['Prize', 'prize'], ['Code', 'code'], ['Played', 'played'], ['Played in', 'language']]]],
+      list: [['Played', a => a.data.played.replace(/^\w+, /, ''), 0], ['Name', a => a.data.name, 0.26], ['Phone', a => a.data.phone, 0.45], ['Prize', a => a.data.prize, 0.59], ['Code', a => a.data.code, 0.8], ['Status', a => a.status, 0.915]] },
     'service request': { title: 'Service request', groups: [
       ['Customer', [['Name', 'name'], ['Phone', 'phone'], ['Email', 'email'], ['Best time to call', 'bestTime'], ['Street address', 'street'], ['City', 'city'], ['ZIP', 'zip']]],
       ['Problem', [['Item', 'item'], ['Type of problem', 'problem']]], ['What is happening', { text: 'details' }]] }
@@ -24,6 +26,13 @@
     let y = 0;
     const font = (size, style = 'normal', c = [22, 32, 43]) => { doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...c); };
     const need = h => { if (y + h > H - 42) { doc.addPage(); y = 54; } };
+    if (form.list && items.length > 1) { // many short entries: one table instead of a page each
+      const heads = () => { font(9, 'bold', [27, 60, 109]); form.list.forEach(([t, , x]) => doc.text(t, M + wide * x, y)); y += 5; doc.setDrawColor(27, 60, 109); doc.line(M, y, W - M, y); y += 13; };
+      doc.setFillColor(27, 60, 109); doc.rect(0, 0, W, 74, 'F'); font(17, 'bold', [255, 255, 255]); doc.text('PREMIER RENTAL-PURCHASE', M, 34); font(10, 'normal', [220, 228, 239]); doc.text(`Texas City, TX  ·  ${items.length} game entries`, M, 53); y = 104; heads();
+      for (const a of items) { font(8.5); const cells = form.list.map(([, f, x], i) => doc.splitTextToSize(safe(f(a)), wide * ((form.list[i + 1]?.[2] ?? 1.04) - x) - 7)), h = Math.max(...cells.map(q => q.length)) * 10.5 + 6; if (y + h > H - 42) { doc.addPage(); y = 54; heads(); } font(8.5); cells.forEach((q, i) => doc.text(q, M + wide * form.list[i][2], y)); y += h; }
+      const all = doc.getNumberOfPages(); for (let p = 1; p <= all; p++) { doc.setPage(p); font(8, 'normal', [86, 99, 115]); doc.text('Contains personal information. Keep it private.', M, H - 28); doc.text(`Page ${p} of ${all}`, W - M, H - 28, { align: 'right' }); }
+      return doc.output('blob');
+    }
     for (const [k, a] of items.entries()) {
       if (k) doc.addPage();
       const first = doc.getNumberOfPages(), d = a.data, who = safe(d.name || `${d.firstName} ${d.lastName}`);

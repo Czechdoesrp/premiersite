@@ -15,7 +15,7 @@
     perks: ['Want perks', [T('title', 'Heading'), T('script', 'Script line'), V('video', 'Upload a video'), T('cta', 'Button text'), link], 'The video here now is an example. MP4 files work best, up to 200 MB.'],
     announce: ['Announcement bar', [L('items', 'Announcements', 'announcement', [O('show', 'Show on page', ['yes', 'no']), T('text', 'Message'), T('cta', 'Link text (optional)'), link, O('color', 'Color', ['Gold', 'Navy', 'Red']), ...DATES])], 'One line across the very top of the page. If more than one is on for the same day, the first in the list shows.'],
     deal: ['Deal of the week', [T('title', 'Label'), I('img', 'Photo'), T('name', 'Product name'), A('text', 'Description'), T('price', 'Weekly price ($)'), T('was', 'Regular weekly price ($, optional)'), T('terms', 'Term and cash price, such as 78 weeks · cash $779.99'), O('mode', 'Show', ['Countdown', 'Quantity left', 'Countdown and quantity', 'Neither']), D('endDay', 'Last day of the deal'), { k: 'endTime', l: 'Ends at (Texas City time)', t: 'time' }, { k: 'left', l: 'Quantity left', t: 'number' }, { k: 'total', l: 'Quantity you started with (draws the bar)', t: 'number' }, O('after', 'When time runs out or it sells out', ['Hide the deal', 'Keep it and say it ended']), T('cta', 'Button text'), link], 'Update the quantity when one goes out the door. Only enter a regular price you really charge.'],
-    game: ['Game', [T('title', 'Heading'), A('text', 'Instructions'), O('theme', 'Pictures', ['Snowman in the trees', 'Star in the gift boxes']), T('prize', 'Offer'), T('code', 'Offer code'), A('fine', 'Fine print'), T('cta', 'Button text'), link], 'Players keep looking until they find it, and everyone gets the same offer. Have Premier approve the offer. To run it for a season, set its dates in Section order.'],
+    game: ['Game', [T('title', 'Heading'), A('text', 'Instructions'), { k: 'own', l: 'Your own game (one HTML file, up to 4 MB)', t: 'game' }, O('theme', 'Built-in game', ['Snowman in the trees', 'Star in the gift boxes']), I('hidePic', 'Built-in game: hiding place picture (optional)'), I('findPic', 'Built-in game: picture to find (optional)'), L('prizes', 'Prizes', 'prize', [T('title', 'Prize'), { k: 'odds', l: 'Chance of winning: 1 in how many? Leave blank for "everyone else"', t: 'number' }]), O('again', 'The same phone number can play', ['Once', 'Once a day', 'Once a week', 'Once a month']), A('fine', 'Small text under the prize'), A('rules', 'Rules'), T('cta', 'Button text'), link], 'Players enter a name and phone number first. Each one shows up under Game entries. Have Premier approve the prizes and rules.'],
     heroes: ['Hero discount', [T('title', 'Heading'), A('text', 'Text'), L('items', 'Offers', 'offer', [T('title', 'Who it is for'), A('text', 'Offer')]), T('note', 'Small text below'), T('cta', 'Button text'), link], 'The offers here now are examples. Replace them with offers Premier has approved.'],
     events: ['Events and giveaways', [T('title', 'Heading'), L('items', 'Events and giveaways', 'event or giveaway', [O('type', 'Type', ['Event', 'Giveaway']), T('title', 'Title'), D('date', 'Date'), T('time', 'Time'), T('place', 'Place'), A('text', 'Details'), I('img', 'Picture (optional)'), A('rules', 'Rules (for giveaways)'), T('cta', 'Button text (optional)'), link, ...DATES])], 'An event comes off the page after its date. Have Premier approve giveaway rules first.'],
     photos: ['Delivery photos', [T('title', 'Heading'), A('text', 'Text (optional)'), { ...L('items', 'Photos', 'photo', [O('ok', 'Customer agreed to this photo', ['no', 'yes']), I('img', 'Photo'), T('title', 'Caption')]), bulk: 'img' }], 'A photo shows on the page only after you set "Customer agreed to this photo" to yes. Leave out names, addresses and license plates.'],
@@ -41,9 +41,9 @@
     categories: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', available: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', deals: 'M5 19L19 5M7.500 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM16.500 14a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', brands: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM9 14l-2 7 5-2 5 2-2-7',
     reviews: 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5', photos: 'M3 7h5l2-3h4l2 3h5v13H3zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', team: 'M9 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM2 20c0-4 3-6 7-6s7 2 7 6M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6', about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01', how: 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01', faq: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-1 .5-1 1-1 1.700M12 16.500h.01', delivery: 'M2 6h12v11H2zM14 10h4l4 4v3h-8M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', legal: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7',
     spanish: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', notes: 'M4 20l1-5L16 4l4 4L9 19z' };
-  ICONS.service = ICONS.svc;
+  ICONS.service = ICONS.svc; ICONS.plays = ICONS.game;
   const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[id] || ICONS.about}"/></svg>`;
-  const GROUPS = [['', ['home']], ['Inbox', ['apps', 'svc', 'pages']], ['Page', ['layout', 'menu', 'store', 'footer']], ['Promotions', ['announce', 'deal', 'banners', 'promo', 'game', 'heroes', 'perks', 'events', 'whatsnew']], ['Products', ['categories', 'available', 'deals', 'brands']], ['People and trust', ['reviews', 'photos', 'team', 'about']], ['Information', ['how', 'faq', 'delivery', 'service', 'legal']], ['Finish', ['spanish', 'notes']]];
+  const GROUPS = [['', ['home']], ['Inbox', ['apps', 'svc', 'plays', 'pages']], ['Page', ['layout', 'menu', 'store', 'footer']], ['Promotions', ['announce', 'deal', 'banners', 'promo', 'game', 'heroes', 'perks', 'events', 'whatsnew']], ['Products', ['categories', 'available', 'deals', 'brands']], ['People and trust', ['reviews', 'photos', 'team', 'about']], ['Information', ['how', 'faq', 'delivery', 'service', 'legal']], ['Finish', ['spanish', 'notes']]];
   const status = m => { const s = $('#status'); s.textContent = m; s.className = /unsaved|Click Save/.test(m) ? 'warn' : /not |over 200|Someone/.test(m) ? 'bad' : /^Saved|saved$|downloaded|will review|taken down$|Page deleted$/.test(m) ? 'ok' : ''; };
   let previewDay = '', spanish, c, original, start, rev = null, dirty = false, cur = 'home', ready = false;
 
@@ -91,6 +91,18 @@
     return '/api/video/' + id;
   }
   function field(o, f) {
+    if (f.t === 'game') {
+      const box = el('div', { className: 'card gap0' }), up = el('input', { type: 'file', accept: '.html,.htm,text/html', onchange: async () => {
+        const file = up.files[0]; if (!file) return; up.value = '';
+        if (!/\.html?$/i.test(file.name) || file.size > 4e6) { status('That file was not used. Choose one .html file under 4 MB.'); return; }
+        status('Uploading game...');
+        try { const html = await file.text(), r = await fetch('/api/game-file', { method: 'POST', headers: { 'content-type': 'text/html' }, body: html }); if (!r.ok) throw 0;
+          o.own = (await r.json()).url; o.ownName = file.name; touch(); draw([...(html.includes('game-finished') ? [] : ['This game does not tell the site when it is finished. Players will click "Finished? Show my prize" instead.']), ...lookOver(html)]); status('Game uploaded. Click Save to put it on the page.'); }
+        catch { status('That game was not uploaded. Try again.'); } } });
+      const draw = (notes = []) => box.replaceChildren(el('b', { textContent: o.own ? 'Using your game: ' + (o.ownName || 'uploaded file') : 'Using the built-in game' }), el('label', { textContent: f.l }, up), ...notes.map(n => el('p', { className: 'flag', textContent: n })),
+        el('div', { className: 'btns' }, ...(o.own ? [el('a', { className: 'button', href: o.own, target: '_blank', rel: 'noopener', textContent: 'Try your game' }), btn('Go back to the built-in game', () => { o.own = ''; o.ownName = ''; touch(); draw(); })] : []), el('a', { className: 'button', href: '/games/starter-game.html', download: 'starter-game.html', textContent: 'Download a starter game' })));
+      draw(); return box;
+    }
     if (f.t === 'video') {
       const v = el('video', { src: o[f.k] || '', controls: true, preload: 'metadata' }), url = el('input', { value: o[f.k] || '', oninput: () => { o[f.k] = url.value.trim(); touch(); }, onchange: () => { v.src = o[f.k]; } });
       const up = el('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime', onchange: async () => {
@@ -289,6 +301,8 @@
     catch { b.note = `${b.title} could not be loaded. Click Refresh to try again.`; }
     nav(); if (cur === 'home') showHome();
   }
+  INBOX.plays = { title: 'Game entries', one: 'game entry', many: 'game-entries', url: '/api/game', who: d => d.name, sub: d => `${d.phone} · ${d.prize}`, list: [], note: 'Loading...', statuses: ['Not used', 'Used'],
+    ask: { name: 'Name', phone: 'Phone', prize: 'Prize', code: 'Code', played: 'Played', language: 'Played in' } };
   const loadAll = () => { Object.values(INBOX).forEach(loadBox); loadPages(); };
   const change = async (b, a, method, body) => { const r = await fetch(`${b.url}/${a.id}`, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) }); if (!r.ok) throw 0; };
   async function savePdf(b, items, name, button) {
@@ -302,8 +316,8 @@
   const fileName = (b, a) => [b.one, a.data.name || `${a.data.firstName} ${a.data.lastName}`, new Date(a.at).toLocaleDateString('en-CA')].join(' ').replace(/ł/gi, 'l').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase();
   function showBox(b) {
     const f = $('#form'), Ask = Object.entries(b.ask); f.className = 'app-list';
-    f.replaceChildren(phead(b === INBOX.apps ? 'apps' : 'svc', b.title, 'These hold personal information. Only the admin login can see them. Delete the ones you no longer need.'),
-      el('div', { className: 'btns' }, btn('Refresh', async () => { await loadBox(b); showBox(b); }), ...(b.list.length ? [btn('Download all as PDF', e => savePdf(b, b.list, `${b.one.replace(' ', '-')}s`, e.target))] : [])), el('br'));
+    f.replaceChildren(phead(Object.keys(INBOX).find(k => INBOX[k] === b), b.title, 'These hold personal information. Only the admin login can see them. Delete the ones you no longer need.'),
+      el('div', { className: 'btns' }, btn('Refresh', async () => { await loadBox(b); showBox(b); }), ...(b.list.length ? [btn('Download all as PDF', e => savePdf(b, b.list, b.many || `${b.one.replace(' ', '-')}s`, e.target))] : [])), el('br'));
     if (!b.list.length) f.append(el('p', { className: 'empty', textContent: b.note }));
     b.list.forEach(a => {
       const tag = el('span', { className: 'new', textContent: 'New' }), sub = () => [when(a), b.sub(a.data), b.statuses && a.status !== 'New' && a.status].filter(Boolean).join(' · '), small = el('small', { textContent: sub() }), s = el('summary', {}, el('span', { className: 'n' }, b.who(a.data), small), ...(a.read ? [] : [tag]));
@@ -337,6 +351,13 @@
       f.append(phead('notes', 'Notes for developers', 'These go in the change list. They do not show on the page.'), field(c, A('notes', 'Notes')));
       f.querySelector('textarea').rows = 14;
     } else { const [t, fs, help] = PANELS[id]; f.append(phead(id, t, help)); f.append(...fs.map(g => field(c[id], g)));
+      if (id === 'game') {
+        const note = el('p', { className: 'flag' }), sum = () => {
+          const l = c.game.prizes.filter(p => p.title), odd = l.filter(p => Number(p.odds) >= 1), blank = l.length - odd.length, used = odd.reduce((n, p) => n + 1 / p.odds, 0), pct = n => +(n * 100).toFixed(2) + '%';
+          note.textContent = !l.length ? 'Add at least one prize.' : used > 1 ? 'These chances add up to more than 100%. Raise some of the numbers.' : blank > 1 ? 'Only one prize can be blank. Give the others a number.' : 'Chances: ' + l.map(p => `${p.title}: ${Number(p.odds) >= 1 && (blank || p !== l[l.length - 1]) ? pct(1 / p.odds) : pct(1 - used + (blank ? 0 : 1 / p.odds))}`).join(' · ');
+        };
+        sum(); f.querySelector('.phead').after(note); f.addEventListener('input', () => cur === 'game' && sum()); f.addEventListener('click', () => cur === 'game' && setTimeout(sum));
+      }
       if (id === 'deal') {
         const row = el('div', { className: 'btns top' }, btn('One sold', () => { const n = parseInt(c.deal.left, 10); if (!(n > 0)) { status('The quantity is already 0'); return; } c.deal.left = String(n - 1); touch(); open('deal'); status(`${n - 1} left. Click Save to update the page.`); }, 'solid'));
         f.querySelector('.phead').after(row);
@@ -385,11 +406,11 @@
     });
     return out;
   }
-  const said = (g, v) => /^\/api\/(image|video)/.test(v) ? 'file included in the export' : /^\/(videos|photos)\//.test(v) ? 'example, to be replaced' : v;
+  const said = (g, v) => /^\/api\/(image|video|game-file)/.test(v) ? 'file included in the export' : /^\/(videos|photos)\//.test(v) ? 'example, to be replaced' : v;
   const told = (x, fs) => fs.map(g => g.t === 'list' ? `\n   ${g.l}` + (x[g.k] || []).filter(y => y.show !== 'no' && y.ok !== 'no').map(y => `\n    - ${nameOf(y)}` + g.f.filter(h => y[h.k] && y[h.k] !== nameOf(y)).map(h => `\n         ${h.l}: ${said(h, y[h.k])}`).join('')).join('') : x[g.k] ? `\n   ${g.l}: ${said(g, x[g.k])}` : '').join('');
   function changeText() {
     const out = ['New page: Online Application Form\n   Same questions as https://www.texascitypremier.com/application. Connect its Submit button to your own system.'];
-    out.push('New page: Service Request form\n   Opens from the service box. Up to 3 photos. Connect its Send button to your own system.', 'New: Compare checkbox on product cards\n   Shoppers pick up to 3 products and see condition, weekly price, number of payments, total of payments and cash price side by side.');
+    out.push('New page: Service Request form\n   Opens from the service box. Up to 3 photos. Connect its Send button to your own system.', 'New: Game sign-up and prizes\n   Players enter a name and phone number. Your server should save the entry with the time, pick the prize using the chances listed, and return the prize and a code.', 'New: Compare checkbox on product cards\n   Shoppers pick up to 3 products and see condition, weekly price, number of payments, total of payments and cash price side by side.');
     PG.list.filter(p => p.status === 'Published').forEach(p => out.push(`New page: ${p.title}\n   File in the export: ${p.slug}.html`));
     const need = missing(); out.push('New: Spanish version of the page and the application form\n   Visitors choose English or Español in the top bar. Both languages are in the export.' + (need.length ? `\n   Still in English: ${need.join(' / ')}` : ''));
     Object.entries(PANELS).forEach(([id, [t, fs]]) => { if (!original[id]) { if (c.order.find(s => s.id === id)?.on !== false) out.push(`New section: ${t}` + told(c[id], fs)); return; } diff(original[id], c[id], fs, t, out); });
@@ -437,10 +458,11 @@
         const b = await wholeVideo(p), n = `texas-city-video-${i + 1}.${/webm/.test(b.type) ? 'webm' : /quicktime/.test(b.type) ? 'mov' : 'mp4'}`; html = html.replaceAll(p, n); files.push([n, b]); }
       const pages = html.split(CUT);
       const wrap = (html, t, l) => `<!DOCTYPE html>\n<html lang="${l}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>DRAFT: Texas City, TX ${t}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Kaushan+Script&display=swap">\n<style>\n${css}</style>\n</head>\n<body>\n${html}\n<script>\n${js}<\/script>\n</body>\n</html>\n`;
-      const links = (h, x) => h.replaceAll('href="/application/"', `href="${named('application', x.l)}"`).replaceAll('href="/service/"', `href="${named('service', x.l)}"`).replace(/href="\/p\/([a-z0-9-]+)"/g, 'href="$1.html"').replaceAll('href="?lang=es"', `href="${named(x.k, 'es')}"`).replaceAll('href="?lang=en"', `href="${named(x.k, 'en')}"`);
+      const links = (h, x) => h.replaceAll('href="/application/"', `href="${named('application', x.l)}"`).replaceAll('href="/service/"', `href="${named('service', x.l)}"`).replace(/href="\/p\/([a-z0-9-]+)"/g, 'href="$1.html"').replace(/data-own="\/api\/game-file\/[\w-]+"/g, 'data-own="texas-city-game.html"').replaceAll('href="?lang=es"', `href="${named(x.k, 'es')}"`).replaceAll('href="?lang=en"', `href="${named(x.k, 'en')}"`);
       files.unshift(...pages.map((h, i) => [sheets[i].name, wrap(links(h, sheets[i]), sheets[i].t, sheets[i].l)]), ['texas-city-change-list.txt', changeText()]);
       await loadPages();
       for (const p of PG.list.filter(p => p.status === 'Published')) files.push([p.slug + '.html', await (await get(`/api/pages/${p.id}/html`)).text()]);
+      if (c.game.own) files.push(['texas-city-game.html', await (await get(c.game.own)).text()]);
       for (const [n, d] of files) { dl(n, d, 'application/octet-stream'); await new Promise(r => setTimeout(r, 500)); }
       status(files.length + ' files downloaded. Keep them together in one folder.');
     } catch { status('The export did not finish. Try again.'); }

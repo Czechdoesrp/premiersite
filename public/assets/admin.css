@@ -82,3 +82,4 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(720px,94vw)}dialog::ba
 .flag{background:var(--warnbg);color:var(--warn);font-size:14px;border-radius:7px;padding:8px 11px;margin:6px 0 10px!important;overflow-wrap:anywhere}
 .peek{display:block;width:100%;height:300px;border:1px solid var(--line);border-radius:8px;background:#fff;margin:6px 0 10px}.gap{margin-top:20px!important}
 a.button{display:inline-block}
+.card.gap0{margin-bottom:16px}.card .btns .button{padding:7px 11px;font-size:13px}.pic img[src=""]{visibility:hidden}

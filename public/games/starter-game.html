@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter game</title>
+<!--
+  STARTER GAME. Change anything you like, then upload this file in the admin panel under Game.
+
+  How it works with the site:
+  1. The site asks for the player's name and phone number, then picks the prize. This file never decides the prize.
+  2. When the player finishes your game, run this one line:
+         parent.postMessage('game-finished', '*');
+     The site then shows the prize and code.
+
+  Keep everything in this one file. Pictures can be web links or embedded in the page.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 18px; background: #1B3C6D; color: #fff; font: 18px system-ui, sans-serif; text-align: center; padding: 20px; }
+  h1 { margin: 0; font-size: 28px; }
+  button { width: 150px; height: 150px; border-radius: 50%; border: 8px solid #fff; background: #FFCB6B; color: #16202B; font: 800 22px system-ui, sans-serif; cursor: pointer; }
+  .bar { width: 260px; height: 18px; border-radius: 99px; background: #17324D; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #FFCB6B; transition: width .15s; }
+</style>
+</head>
+<body>
+<h1>Tap 10 times to open your prize</h1>
+<button type="button">Tap!</button>
+<div class="bar"><i></i></div>
+<script>
+  let taps = 0;
+  const button = document.querySelector('button'), bar = document.querySelector('.bar i');
+  button.onclick = () => {
+    taps++;
+    bar.style.width = taps * 10 + '%';
+    if (taps < 10) return;
+    button.disabled = true;
+    button.textContent = 'Done!';
+    parent.postMessage('game-finished', '*'); // tells the site to show the prize
+  };
+</script>
+</body>
+</html>

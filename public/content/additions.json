@@ -121,13 +121,33 @@
  },
  "game": {
   "title": "Find the snowman!",
-  "text": "He is hiding behind one of these trees. Keep looking until you find him, and get a special offer.",
+  "text": "Everyone wins a prize! Sign in, then find the snowman hiding behind one of these trees to see what you won.",
   "theme": "Snowman in the trees",
-  "prize": "EXAMPLE: put your approved offer here",
-  "code": "EXAMPLE",
-  "fine": "Everyone who finds him gets the same offer. Ask the store for details.",
+  "fine": "One prize per person. Show your code at the store to use it.",
   "cta": "Apply now",
-  "link": "/application/"
+  "link": "/application/",
+  "own": "",
+  "hidePic": "",
+  "findPic": "",
+  "again": "Once",
+  "rules": "EXAMPLE: put the approved game rules here.",
+  "prizes": [
+   {
+    "_id": "g1",
+    "title": "$100 off the cash price on a new rental agreement",
+    "odds": "100"
+   },
+   {
+    "_id": "g2",
+    "title": "$50 off your first month",
+    "odds": "50"
+   },
+   {
+    "_id": "g3",
+    "title": "$25 off your down payment",
+    "odds": ""
+   }
+  ]
  },
  "events": {
   "title": "Local events and giveaways",

@@ -80,6 +80,15 @@ Banners, promo cards, promo products, videos and events have a **first day** and
 
 Requests show up under **Service requests** in the admin panel, with photos. Set each one to New, Scheduled or Done.
 
+### Game
+
+Players enter a full name and phone number, play, and see a prize with a code. Entries show up under **Game entries** with the date and time they played. Mark one **Used** when the customer redeems the code.
+
+- **Prizes and chances** are in the **Game** panel. The site's server picks the prize, so it cannot be changed from a browser.
+- **Your own game:** upload one HTML file in the **Game** panel. When the player finishes, the game should run `parent.postMessage('game-finished', '*')`. Download the starter game there to see how.
+- **New pictures only:** upload a hiding place picture and a picture to find.
+- Deleting an entry lets that phone number play again, which is handy for testing.
+
 ### Page uploads
 
 Anyone with a login (admin or viewer) can open the admin panel, choose **Page uploads** and send in one or more `.html` files, up to 4 MB each. Only the admin can approve them. Approved pages appear at `/p/page-address`.
