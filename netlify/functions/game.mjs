@@ -2,7 +2,7 @@ import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { isAdmin, sameSite } from '../lib/auth.mjs';
 import { inbox } from '../lib/inbox.mjs';
-import { PRIZES, draw } from '../lib/prizes.mjs';
+import { PRIZES, draw, currentPromo } from '../lib/prizes.mjs';
 
 // A player sends a name and phone number. The prize is picked here, not in the browser.
 const NAME = 'texas-city-game-plays', STATUS = ['Not used', 'Used'];
@@ -12,11 +12,11 @@ const say = (body, status = 200) => Response.json(body, { status, headers: { 'ca
 const same = v => v.toLowerCase().replace(/\s+/g, ' ').trim();
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-function period(rule, day) { // how often one phone number may play
+function period(rule, day, promo) { // how often one phone number may play
   if (rule === 'Once a day') return day;
   if (rule === 'Once a month') return day.slice(0, 7);
   if (rule === 'Once a week') { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return 'week-' + d.toISOString().slice(0, 10); }
-  return 'once';
+  return promo._id === 'm1' ? 'once' : 'promo-' + promo._id; // once per promotion
 }
 
 export default async (req, context) => {
@@ -38,7 +38,7 @@ export default async (req, context) => {
   const now = new Date(), day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(now);
   if (spot && (!spot.on || (spot.start && spot.start > day) || (spot.end && spot.end < day))) return say({ error: 'closed' }, 403);
 
-  const plays = open(NAME), lock = createHash('sha256').update(phone).digest('hex') + '-' + period(game.again, day), key = now.toISOString().replace(/\D/g, '') + '-' + randomUUID();
+  const promo = currentPromo(game.promos, day), plays = open(NAME), lock = createHash('sha256').update(phone).digest('hex') + '-' + period(game.again, day, promo), key = now.toISOString().replace(/\D/g, '') + '-' + randomUUID();
   const first = await locks.setJSON(lock, { id: key }, { onlyIfNew: true });
   if (first?.modified === false) {
     const old = await plays.get((await locks.get(lock, { type: 'json' }))?.id || '-', { type: 'json' });
@@ -49,7 +49,7 @@ export default async (req, context) => {
   try {
     const prize = draw(game.prizes) || draw(PRIZES), code = 'TC-' + Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
     const played = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).format(now);
-    const data = { name, phone: phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'), prize: prize.title.trim(), code, played, language: b.language === 'Spanish' ? 'Spanish' : 'English' };
+    const data = { name, phone: phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'), prize: prize.title.trim(), code, played, promo: String(promo.name || '').slice(0, 80), language: b.language === 'Spanish' ? 'Spanish' : 'English' };
     await plays.setJSON(key, { id: key, at: now.toISOString(), read: false, status: STATUS[0], photos: 0, lock, data });
     return say({ prize: data.prize, code }, 201);
   } catch (e) { await locks.delete(lock); throw e; }

@@ -8,8 +8,8 @@
       ['Co-renter', [['First name', 'coFirstName'], ['Last name', 'coLastName']]],
       ['Personal references', { table: ['Name', 'Phone', 'Relationship'], rows: d => n.map(i => [d[`ref${i}Name`], d[`ref${i}Phone`], d[`ref${i}Relationship`]]).filter(r => r.some(Boolean)) }],
       ['Release of information', [['Renter agreed and is over 18', 'renterOver18'], ['Co-renter agreed and is over 18', 'coRenterOver18']]]] },
-    'game entry': { title: 'Game entry', groups: [['Player', [['Name', 'name'], ['Phone', 'phone'], ['Prize', 'prize'], ['Code', 'code'], ['Played', 'played'], ['Played in', 'language']]]],
-      list: [['Played', a => a.data.played.replace(/^\w+, /, ''), 0], ['Name', a => a.data.name, 0.26], ['Phone', a => a.data.phone, 0.45], ['Prize', a => a.data.prize, 0.59], ['Code', a => a.data.code, 0.8], ['Status', a => a.status, 0.915]] },
+    'game entry': { title: 'Game entry', groups: [['Player', [['Name', 'name'], ['Phone', 'phone'], ['Prize', 'prize'], ['Code', 'code'], ['Played', 'played'], ['Promotion', 'promo'], ['Played in', 'language']]]],
+      list: [['Played', a => a.data.played.replace(/^\w+, /, ''), 0], ['Name', a => a.data.name, 0.26], ['Phone', a => a.data.phone, 0.45], ['Prize', a => a.data.prize + (a.data.promo ? ` (${a.data.promo})` : ''), 0.59], ['Code', a => a.data.code, 0.8], ['Status', a => a.status, 0.915]] },
     'service request': { title: 'Service request', groups: [
       ['Customer', [['Name', 'name'], ['Phone', 'phone'], ['Email', 'email'], ['Best time to call', 'bestTime'], ['Street address', 'street'], ['City', 'city'], ['ZIP', 'zip']]],
       ['Problem', [['Item', 'item'], ['Type of problem', 'problem']]], ['What is happening', { text: 'details' }]] }

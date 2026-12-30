@@ -123,29 +123,39 @@
   "title": "Find the snowman!",
   "text": "Everyone wins a prize! Sign in, then find the snowman hiding behind one of these trees to see what you won.",
   "theme": "Snowman in the trees",
-  "fine": "One prize per person. Show your code at the store to use it.",
+  "fine": "One prize per person per promotion. Bring your code and photo ID to the store within 30 days.",
   "cta": "Apply now",
   "link": "/application/",
   "own": "",
   "hidePic": "",
   "findPic": "",
-  "again": "Once",
-  "rules": "EXAMPLE: put the approved game rules here.",
+  "again": "Once per promotion",
+  "rules": "Who can play: You must be 18 or older. Employees of Premier Rental-Purchase and people who live with them cannot play.\nCost: Playing is free and no purchase is needed. The prizes are discounts, so you need a rental agreement or purchase to use one.\nHow to play: Enter your real full name and phone number, then finish the game. Each phone number can play once per promotion.\nPrizes: Every eligible player gets one of the prizes listed above. A computer picks prizes at random. The prizes are not equally likely, and most players win the $25 prize.\nUsing your prize: Bring your code and a photo ID that matches the name you entered to the Texas City store within 30 days of playing.\nLimits: One prize per customer per promotion, and one prize per agreement. Prizes have no cash value, cannot be sold or given to someone else, cannot be combined with other offers, and do not apply to past agreements or payments.\nApproval: Winning a prize does not approve a rental. Normal store requirements apply, and items depend on what is available.\nYour information: We use your name and phone number to run the game and contact you about your prize. We will not send you marketing texts unless you separately agree to them.\nFair play: We may cancel entries that use false information, more than one phone number, or any attempt to tamper with the game.\nChanges: We may change or end the game at any time. Prizes already won stay good until they expire.\nVoid where prohibited by law. Sponsor: Premier Rental-Purchase Texas City, 5510 FM 1765, Texas City, TX 77591, 409-908-9600.",
   "prizes": [
    {
     "_id": "g1",
-    "title": "$100 off the cash price on a new rental agreement",
-    "odds": "100"
+    "title": "$100 off the cash price on a new rental agreement"
    },
    {
     "_id": "g2",
-    "title": "$50 off your first month",
-    "odds": "50"
+    "title": "$50 off your first month"
    },
    {
     "_id": "g3",
-    "title": "$25 off your down payment",
-    "odds": ""
+    "title": "$25 off your down payment"
+   }
+  ],
+  "showOdds": "no",
+  "promos": [
+   {
+    "_id": "m1",
+    "name": "December 2026",
+    "start": ""
+   },
+   {
+    "_id": "m2",
+    "name": "January 2027",
+    "start": "2027-01-01"
    }
   ]
  },

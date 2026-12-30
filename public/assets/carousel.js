@@ -14,11 +14,14 @@
   const keep = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem('game-prize')); if (v) localStorage.setItem('game-prize', JSON.stringify(v)); else localStorage.removeItem('game-prize'); } catch { /* storage is off */ } return null; };
   function reveal(g, focus) {
     if (!won) return;
-    g.querySelector('.gform').hidden = g.querySelector('.gplay').hidden = true; g.querySelector('.gframe')?.replaceChildren();
+    g.querySelector('.gform').hidden = g.querySelector('.gplay').hidden = g.querySelector('.glast').hidden = true; g.querySelector('.gframe')?.replaceChildren();
     g.querySelector('[data-prize]').textContent = window.tr ? tr(won.prize) : won.prize; g.querySelector('[data-code]').textContent = won.code;
-    g.querySelector('.offer').hidden = false; keep(won); if (focus) g.querySelector('.offer h3').focus();
+    won.promo ??= g.querySelector('.glast').dataset.promo; g.querySelector('.offer').hidden = false; keep(won); if (focus) g.querySelector('.offer h3').focus();
   }
-  window.resumeGame = () => { const g = document.querySelector('.game'), old = keep(); if (g && old?.code) { won = old; reveal(g); } };
+  window.resumeGame = () => { const g = document.querySelector('.game'), old = keep(); if (!g || !old?.code) return;
+    const last = g.querySelector('.glast'); // a prize from an earlier promotion stays visible, and the player can sign in again
+    if ((old.promo || 'm1') !== last.dataset.promo) { last.querySelector('b').textContent = `${window.tr ? tr(old.prize) : old.prize} (${old.code})`; last.hidden = false; return; }
+    won = old; reveal(g); };
   document.addEventListener('submit', async ev => {
     const f = ev.target.closest('.gform'); if (!f) return; ev.preventDefault();
     const g = f.closest('.game'), words = JSON.parse(f.dataset.l), err = f.querySelector('.gerr'), b = f.querySelector('button'), bad = k => { err.textContent = words[k] || words.fail; f.elements[k]?.focus?.(); };

@@ -16,3 +16,10 @@ export function draw(prizes, roll = randomInt(0, 1_000_000_000) / 1_000_000_000)
   for (const p of list) { if (p === rest) continue; top += 1 / odds(p); if (roll < top) return p; }
   return rest;
 }
+
+// Each promotion lets every phone number play again. The newest one that has started is the current one.
+export const PROMOS = [{ _id: 'm1', name: 'December 2026', start: '' }, { _id: 'm2', name: 'January 2027', start: '2027-01-01' }];
+export function currentPromo(promos, day) {
+  const list = Array.isArray(promos) && promos.length ? promos : PROMOS;
+  return list.reduce((best, p) => (p.start || '') <= day && (!best || (p.start || '') >= (best.start || '')) ? p : best, null) || list[0];
+}

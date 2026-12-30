@@ -85,6 +85,8 @@ Requests show up under **Service requests** in the admin panel, with photos. Set
 Players enter a full name and phone number, play, and see a prize with a code. Entries show up under **Game entries** with the date and time they played. Mark one **Used** when the customer redeems the code.
 
 - **Prizes and chances** are in the **Game** panel. The site's server picks the prize, so it cannot be changed from a browser.
+- **Promotions:** each phone number can play once per promotion. Add the next one with its first day under **Promotions** in the **Game** panel. Everyone can play again starting that day, and unused prizes from the last one stay in **Game entries**.
+- **Chances are hidden** from players. Change **Show the chances to players** to yes if Premier or a lawyer wants them listed.
 - **Your own game:** upload one HTML file in the **Game** panel. When the player finishes, the game should run `parent.postMessage('game-finished', '*')`. Download the starter game there to see how.
 - **New pictures only:** upload a hiding place picture and a picture to find.
 - Deleting an entry lets that phone number play again, which is handy for testing.

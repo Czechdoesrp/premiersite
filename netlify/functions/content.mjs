@@ -7,6 +7,8 @@ export default async (req) => {
   const none = { 'cache-control': 'no-store' };
   if (req.method === 'GET') {
     if (!saved) return new Response(null, { status: 204, headers: none });
+    const prizes = saved.content.game?.prizes;
+    if (Array.isArray(prizes) && saved.content.game.showOdds !== 'yes' && !isAdmin(req)) prizes.forEach(p => { p.odds = ''; }); // only admin sees the chances
     return Response.json(saved.content, { headers: { ...none, 'x-rev': saved.rev } });
   }
   if (!isAdmin(req)) return new Response('Admin login needed', { status: 403 });

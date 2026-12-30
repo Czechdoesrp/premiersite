@@ -288,14 +288,11 @@
  "This deal has ended": "Esta oferta terminó",
  "Regular price": "Precio regular",
  "Everyone wins a prize! Sign in, then find the snowman hiding behind one of these trees to see what you won.": "¡Todos ganan un premio! Regístrate y encuentra al muñeco de nieve escondido detrás de uno de estos árboles para ver qué ganaste.",
- "One prize per person. Show your code at the store to use it.": "Un premio por persona. Muestra tu código en la tienda para usarlo.",
- "EXAMPLE: put the approved game rules here.": "EJEMPLO: pon aquí las reglas aprobadas del juego.",
  "$100 off the cash price on a new rental agreement": "$100 de descuento en el precio al contado de un nuevo contrato de renta",
  "$50 off your first month": "$50 de descuento en tu primer mes",
  "$25 off your down payment": "$25 de descuento en tu pago inicial",
  "Please enter your full name.": "Escribe tu nombre completo.",
  "Please enter a 10-digit phone number.": "Escribe un número de teléfono de 10 dígitos.",
- "This phone number has already played.": "Este número de teléfono ya jugó.",
  "This game has ended.": "Este juego terminó.",
  "That did not go through. Please try again.": "No se pudo enviar. Inténtalo de nuevo.",
  "One moment...": "Un momento...",
@@ -306,6 +303,10 @@
  "Hiding place": "Escondite",
  "You won!": "¡Ganaste!",
  "Someone else wants to play": "Otra persona quiere jugar",
- "Prizes, chances and rules": "Premios, probabilidades y reglas",
- "everyone else": "todos los demás"
+ "everyone else": "todos los demás",
+ "Prizes and rules": "Premios y reglas",
+ "Who can play: You must be 18 or older. Employees of Premier Rental-Purchase and people who live with them cannot play.\nCost: Playing is free and no purchase is needed. The prizes are discounts, so you need a rental agreement or purchase to use one.\nHow to play: Enter your real full name and phone number, then finish the game. Each phone number can play once per promotion.\nPrizes: Every eligible player gets one of the prizes listed above. A computer picks prizes at random. The prizes are not equally likely, and most players win the $25 prize.\nUsing your prize: Bring your code and a photo ID that matches the name you entered to the Texas City store within 30 days of playing.\nLimits: One prize per customer per promotion, and one prize per agreement. Prizes have no cash value, cannot be sold or given to someone else, cannot be combined with other offers, and do not apply to past agreements or payments.\nApproval: Winning a prize does not approve a rental. Normal store requirements apply, and items depend on what is available.\nYour information: We use your name and phone number to run the game and contact you about your prize. We will not send you marketing texts unless you separately agree to them.\nFair play: We may cancel entries that use false information, more than one phone number, or any attempt to tamper with the game.\nChanges: We may change or end the game at any time. Prizes already won stay good until they expire.\nVoid where prohibited by law. Sponsor: Premier Rental-Purchase Texas City, 5510 FM 1765, Texas City, TX 77591, 409-908-9600.": "Quién puede jugar: Debes tener 18 años o más. Los empleados de Premier Rental-Purchase y las personas que viven con ellos no pueden jugar.\nCosto: Jugar es gratis y no es necesario comprar nada. Los premios son descuentos, así que necesitas un contrato de renta o una compra para usarlos.\nCómo jugar: Escribe tu nombre completo real y tu número de teléfono, y termina el juego. Cada número de teléfono puede jugar una vez por promoción.\nPremios: Cada jugador elegible recibe uno de los premios de la lista de arriba. Una computadora elige los premios al azar. No todos los premios tienen la misma probabilidad, y la mayoría de los jugadores gana el premio de $25.\nCómo usar tu premio: Lleva tu código y una identificación con foto que coincida con el nombre que escribiste a la tienda de Texas City dentro de los 30 días después de jugar.\nLímites: Un premio por cliente por promoción, y un premio por contrato. Los premios no tienen valor en efectivo, no se pueden vender ni regalar, no se pueden combinar con otras ofertas y no se aplican a contratos o pagos anteriores.\nAprobación: Ganar un premio no significa que la renta esté aprobada. Se aplican los requisitos normales de la tienda, y los artículos dependen de lo que haya disponible.\nTu información: Usamos tu nombre y número de teléfono para administrar el juego y comunicarnos contigo sobre tu premio. No te enviaremos mensajes de texto publicitarios a menos que los aceptes por separado.\nJuego limpio: Podemos cancelar participaciones con información falsa, con más de un número de teléfono o con cualquier intento de alterar el juego.\nCambios: Podemos cambiar o terminar el juego en cualquier momento. Los premios ya ganados siguen siendo válidos hasta que venzan.\nNulo donde lo prohíba la ley. Patrocinador: Premier Rental-Purchase Texas City, 5510 FM 1765, Texas City, TX 77591, 409-908-9600.",
+ "One prize per person per promotion. Bring your code and photo ID to the store within 30 days.": "Un premio por persona por promoción. Lleva tu código y una identificación con foto a la tienda dentro de 30 días.",
+ "This phone number has already played this promotion.": "Este número de teléfono ya jugó en esta promoción.",
+ "Your prize from last time:": "Tu premio de la vez pasada:"
 }
